@@ -1,0 +1,11 @@
+build/
+dist/
+roc/sdk/
+roc/app/generated/
+roc/app/Course.roc
+roc/app/chrome.html
+roc/app/guide.html
+node_modules/
+tests/*.png
+*.xcresult/
+.DS_Store

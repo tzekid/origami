@@ -1,0 +1,8 @@
+{"module":"Routes","routes":[
+ {"name":"home","method":"GET","path":"/"},
+ {"name":"guide","method":"GET","path":"/guide"},
+ {"name":"connect","method":"GET","path":"/connect"},
+ {"name":"lesson","method":"GET","path":"/lessons/{slug}"},
+ {"name":"step","method":"GET","path":"/lessons/{slug}/steps/{number:U64}"},
+ {"name":"finish","method":"GET","path":"/lessons/{slug}/finish"}
+]}

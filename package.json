@@ -1,0 +1,6 @@
+{
+  "name": "origami-course-development",
+  "version": "1.0.0",
+  "private": true,
+  "devDependencies": {"playwright": "1.62.1", "axe-core": "4.14.0"}
+}

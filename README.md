@@ -1,0 +1,45 @@
+# Your first folds
+
+Learn origami with real paper. Open the [live course](https://origami.plosca.ru/). This repository builds the Roc-hosted app, standalone HTML and printable booklet.
+
+## Structure
+
+- `course/lessons.js` owns the original text, step order, layer selection, and geometric destinations. `paper.js` constructs the diagrams and creases. The same authored course feeds the Roc server, offline player and booklet.
+- `roc/app/main.roc`, `routes.json` and `views/` implement the server-rendered catalog, paper guide, preparations, numbered steps and finish checks. The build creates `Course.roc` plus the native render modules.
+- `course/controls.js` handles browser playback, pause, stills and 3D inspection. `state.js` keeps progress on the device. `hosted.js` enhances the real pages. `views.js` and `standalone.js` support file-only use.
+- `packaging/` contains the private Wi-Fi launcher and offline QR encoder.
+
+## Build
+
+Use an Apple Silicon Mac with Roc 0.1.0, Zig 0.17.1, Node.js, Python 3, Xcode command-line tools and Google Chrome. For the booklet and tests, install the two development dependencies and the matching Playwright WebKit browser. The distributed application has no npm dependencies.
+
+```sh
+npm install
+npx playwright install webkit
+./build.sh /path/to/roc-web-framework /path/to/roc-web-sdk-0.1.0-arm64mac.tar.gz
+```
+
+The script checks the tag and SDK hash, then extracts only the pinned commit into its own build directory. It reads the framework checkout without building in it. The prebuilt SDK is available in the [v0.1.0 release](https://github.com/tzekid/roc-web-framework/releases/tag/v0.1.0).
+
+## Verify
+
+In one terminal, run `dist/Origami/Open on phone.command` with `--loopback --no-browser` (quote the path). In another run the following commands.
+
+```sh
+node tests/geometry.cjs
+node tests/review.cjs --hosted
+node tests/review.cjs
+node tests/parity.cjs
+swift tests/readqr.swift tests/qr.png http://127.0.0.1:8747/
+```
+
+The tests exercise first entry, all models, playback, recovery, completing, refresh and resume, small and reduced-motion layouts, keyboard, storage denial, the unenhanced native HTML and comparison of the server SVGs with the generated geometry. The hosted and standalone suites run in Chrome and WebKit.
+
+For native touch tests, use `xcodegen generate --spec tests/ios/project.yml` and boot a dedicated iPhone Simulator. Open `http://localhost:8747/` in its Safari with a fresh website storage origin. Run the FoldAcceptance scheme on that simulator with parallel testing disabled. The test changes progress in that simulator. No learner identity or device setup is needed for the published course.
+
+
+## Teaching references and assets
+
+The lesson instructions, fold coordinates and diagrams are original. Traditional fold references include [Kids Web Japan](https://web-japan.org/kidsweb/virtual/origami/exploring02b.html), [The Japan Society](https://www.japansociety.org.uk/rsn/lessons/resources/RSN-Resources-OrigamiCup.pdf), [Richland Library](https://www.richlandlibrary.com/blog/2021-04-26/origami-corner-bookmarks), and [Robert J. Lang on diagram conventions](https://langorigami.com/article/origami-diagramming-conventions/).
+
+The opening image is a generated illustration of hands pressing a diagonal crease. Lesson diagrams come from the geometric model. The bundled Bricolage Grotesque Latin font is from Google Fonts and carries the SIL Open Font License in `course/font-license.txt`. Project Nayuki's QR encoder carries its MIT notice in `packaging/qrcodegen.py`. The release SDK supplies the framework and dependency notices copied by the build. Those notices apply to their respective components.

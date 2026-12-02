@@ -1,0 +1,55 @@
+function drawPhase(value){
+ phase=Math.max(0,Math.min(1,value));
+ const draw=document.querySelector('#drawing');if(!draw)return;
+ draw.innerHTML=diagram(current,currentIndex,phase,{arrows:phase===0});
+ const viewLabel=document.querySelector('#view-label');
+ const label=phase===0?(current.steps[currentIndex].open?'Closed cup':'Stripes move'):phase===1?'Result':playing?'In motion':'Mid-fold';
+ if(viewLabel.textContent!==label)viewLabel.textContent=label;
+ document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.view)===phase)));
+ const play=document.querySelector('#play');
+ const playLabel=motion.matches?'Mid-fold':playing?'Pause':phase===1?'Replay':phase>0?'Continue':'Play fold';
+ if(play.textContent!==playLabel)play.innerHTML=icon(motion.matches?'angle':playing?'pause':'play')+'<span>'+playLabel+'</span>';
+}
+function renderDepth(){
+ const stage=document.querySelector('#depth-drawing');if(!stage)return;
+ const control=document.querySelector('#fold-depth'),percent=Number(control.value);
+ const detail=percent===0?'Both tips are aligned.':percent===100?'Front tip lies down over the rim. The rear tip still points up.':percent<50?'Front tip lifts away. The rear tip stays upright.':'Front tip moves down to the rim. The rear tip stays upright.';
+ document.querySelector('#depth-value').value=percent+'%';
+ control.setAttribute('aria-valuetext',percent+' percent. '+detail);
+ stage.innerHTML=diagram(current,currentIndex,percent/100,{inspect:document.querySelector('#camera').value});
+}
+function motionPreference(){
+ if(currentPage==='step'){stop();drawPhase(phase);}
+}
+motion.addEventListener('change',motionPreference);
+document.addEventListener('click',e=>{
+ if(e.target.closest('.skip')){e.preventDefault();app.querySelector('main h1')?.focus();return;}
+ const b=e.target.closest('button');if(!b)return;
+ if(b.id==='complete' && current){
+   if(!saved.done.includes(current.id))saved.done.push(current.id);
+   persist(); refreshCompletion();document.querySelector('.finish-buttons a.primary')?.focus();return;
+ }
+ if(b.hasAttribute('data-view')){stop();drawPhase(Number(b.dataset.view));return;}
+ if(b.id==='play'){
+   if(playing){stop();drawPhase(phase);return;}
+   if(motion.matches){stop();drawPhase(.5);return;}
+   if(phase===1)phase=0;
+   const start=performance.now()-phase*2200;playing=true;
+   function tick(t){const tnorm=Math.min(1,(t-start)/2200);if(tnorm>=1)playing=false;drawPhase(tnorm);if(playing)frame=requestAnimationFrame(tick);}
+   frame=requestAnimationFrame(tick);
+ }
+});
+document.addEventListener('input',e=>{if(e.target.id==='fold-depth')renderDepth();});
+window.addEventListener('pagehide',stop);
+document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();drawPhase(phase);}});
+
+document.addEventListener('change',e=>{if(e.target.id==='camera')renderDepth();});
+document.addEventListener('toggle',e=>{
+ const panel=e.target;
+ if(!panel.matches?.('details.help[open]'))return;
+ const nav=document.querySelector('.step-nav');
+ if(!nav||getComputedStyle(nav).position!=='sticky')return;
+ const box=panel.getBoundingClientRect(),clearance=nav.getBoundingClientRect().top-10;
+ const offset=Math.min(box.bottom-clearance,box.top-10);
+ if(offset>0)window.scrollBy({top:offset,behavior:'instant'});
+},true);
