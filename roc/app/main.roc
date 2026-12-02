@@ -9,7 +9,7 @@ import generated/Intro
 import generated/Step
 import generated/Finish
 import "chrome.html" as chrome : Str
-import "guide.html" as guide : Str
+import generated/Guide
 
 Context : List(Course.Model)
 program = {init!, respond!, shutdown!}
@@ -18,10 +18,54 @@ init! = || Ok(Course.models)
 shutdown! : Context => {}
 shutdown! = |_ctx| {}
 
-page : Str, Html.Html, Str, Str, U64 -> Web.Response
-page = |title, body, kind, slug, position| Html.ok(Layout.render({
- title, body, chrome:Html.raw(chrome), page:kind, slug, position:position.to_str(),
+page_with_guide : Str, Html.Html, Str, Str, U64, Str -> Web.Response
+page_with_guide = |title,body,kind,slug,position,guide_href| Html.ok(Layout.render({
+ title,body,chrome:Html.raw(chrome),page:kind,slug,position:position.to_str(),guide_href,
 }))
+
+page : Str, Html.Html, Str, Str, U64 -> Web.Response
+page = |title,body,kind,slug,position| {
+ guide_href = if slug.is_empty() {"/guide"} else {"/guide?from=${slug}.${position.to_str()}"}
+ page_with_guide(title,body,kind,slug,position,guide_href)
+}
+
+query_value : Str, Str -> Str
+query_value = |target,key| {
+ query = match target.split_first("?") { Ok({after,..})=>after Err(_)=>"" }
+ prefix = "${key}="
+ match query.split_on("&").find_first(|part| part.starts_with(prefix)) {
+  Ok(part)=>part.drop_prefix(prefix)
+  Err(_)=>""
+ }
+}
+
+Origin : { key : Str, href : Str }
+empty_origin : Origin
+empty_origin = {key:"",href:""}
+
+origin_from : Str, Context -> Origin
+origin_from = |value,models| {
+ match value.split_first(".") {
+  Err(_)=>empty_origin
+  Ok({before:slug,after:number})=>match (models.find_first(|m| m.slug==slug),U64.from_str(number)) {
+   (Ok(m),Ok(n))=>{
+    if n>m.steps.len()+1 or n.to_str()!=number {return empty_origin}
+    href=if n==0 {Routes.lesson_path(m)} else if n>m.steps.len() {Routes.finish_path(m)} else {Routes.step_path({slug:m.slug,number:n})}
+    {key:"${m.slug}.${n.to_str()}",href}
+   }
+   _=>empty_origin
+  }
+ }
+}
+
+guide_path : Origin -> Str
+guide_path=|origin| if origin.key.is_empty() {"/guide"} else {"/guide?from=${origin.key}"}
+
+show_guide : Origin -> Web.Response
+show_guide=|origin| {
+ body=Guide.render({has_origin:!origin.key.is_empty(),return_url:origin.href,example_suffix:if origin.key.is_empty() {""} else {"&from=${origin.key}"}})
+ page_with_guide("Paper guide",body,"guide","",0,guide_path(origin))
+}
 
 missing = Web.html(404, "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\"><meta name=\"viewport\" content=\"width=device-width,initial-scale=1\"><title>Lesson not found | Origami</title><link rel=\"stylesheet\" href=\"/assets/studio.css\"><main class=\"guide wrap\"><h1>Lesson not found</h1><p>Choose a model to return to the course.</p><a class=\"primary\" href=\"/\">All lessons</a></main></html>")
 
@@ -44,18 +88,21 @@ intro = |m,total| page(m.title, Intro.render({
  begin:Routes.step_path({slug:m.slug,number:1}),
 }),"prep",m.slug,0)
 
-show_step : Course.Model, U64 -> Web.Response
-show_step = |m,n| {
+show_step : Course.Model, U64, Str, Origin -> Web.Response
+show_step = |m,n,section,origin| {
  if n==0 or n>m.steps.len() { return missing }
  match m.steps.get(n-1) {
   Err(_) => missing
   Ok(s) => {
+   reading=section=="fixes" or section=="moves"
+   reference_back="${guide_path(origin)}#${section}"
    last = n==m.steps.len()
    items = m.steps.map(|item| {
     href:Routes.step_path({slug:m.slug,number:item.number}),
     label:"${item.number.to_str()}. ${item.name}",current:item.number==n, filled:item.number<=n,
    })
    body=Step.render({
+    reading,fixes_link:if reading {"${guide_path(origin)}#fixes"} else {"/guide?from=${m.slug}.${n.to_str()}#fixes"},return_url:origin.href,has_origin:!origin.key.is_empty(),reference_back,section_title:if section=="fixes" {"Quick fixes"} else {"Moves"},
     slug:m.slug, title:m.title,num:n.to_str(),count:m.steps.len().to_str(),name:s.name,action:s.action,check:s.check,
     recovery:s.recovery,before:s.before,after:s.after,board_label:s.board_label,direction:s.direction,
     has_direction:!s.direction.is_empty(),has_middle:!s.middle.is_empty(),middle:s.middle,middle_caption:s.middle_caption,has_caption:!s.before_caption.is_empty(),before_caption:s.before_caption,after_caption:s.after_caption,finish_label:"After",
@@ -63,7 +110,8 @@ show_step = |m,n| {
     next:if last {Routes.finish_path(m)} else {Routes.step_path({slug:m.slug,number:n+1})},
     next_title:if last {"Check finished model"} else {"Next step"},items,prepare:Routes.lesson_path(m),tuck:s.direction=="Tuck inside",aids:Html.raw(s.aids),
    })
-   page("${m.title} · Step ${n.to_str()}",body,"step",m.slug,n)
+   title="${m.title} · Step ${n.to_str()}"
+   if reading {page_with_guide(title,body,"example",m.slug,n,reference_back)} else {page(title,body,"step",m.slug,n)}
   }
  }
 }
@@ -83,10 +131,10 @@ finish = |m| {
 respond! : Web.Request, Context => Try(Web.Response, [RequestFailed(Str)])
 respond! = |request,models| Ok(match Routes.match_request(request.method,request.target) {
  Matched(Home) => catalog(models)
- Matched(Guide) => page("Paper guide",Html.raw(guide),"guide","",0)
+ Matched(Guide) => show_guide(origin_from(query_value(request.target,"from"),models))
  Matched(Connect) => Web.reply(302,[{name:"location",value:"/assets/connect.html"}],[])
  Matched(Lesson({slug})) => match models.find_first(|m| m.slug==slug) { Ok(m)=>intro(m,models.len()) Err(_)=>missing }
- Matched(Step({slug,number})) => match models.find_first(|m| m.slug==slug) { Ok(m)=>show_step(m,number) Err(_)=>missing }
+ Matched(Step({slug,number})) => match models.find_first(|m| m.slug==slug) { Ok(m)=>show_step(m,number,query_value(request.target,"ref"),origin_from(query_value(request.target,"from"),models)) Err(_)=>missing }
  Matched(Finish({slug})) => match models.find_first(|m| m.slug==slug) { Ok(m)=>finish(m) Err(_)=>missing }
  NotFound => missing
  MethodNotAllowed({allowed}) => Web.reply(405,Routes.method_not_allowed_headers(allowed),Str.to_utf8("Method not allowed"))

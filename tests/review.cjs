@@ -80,6 +80,7 @@ async function run(engine,name){
  assert.equal(await replay.getAttribute('href'),await page.locator('.course.cup').getAttribute('href'));
  await replay.click();await page.getByText('Step 2 of 6',{exact:true}).waitFor();
  await page.setViewportSize({width:320,height:568});await page.goto(url+(hosted?'lessons/cup/steps/4':'#lesson/cup/4'));await audit('small screen');
+ await page.waitForLoadState('load');await page.evaluate(()=>document.fonts.ready);
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:'Mid-fold',exact:true}).click();await page.getByText('Mid-fold',{exact:true}).first().waitFor();
  await page.getByRole('button',{name:'After',exact:true}).click();await page.getByText('Result',{exact:true}).waitFor();
@@ -116,13 +117,15 @@ async function run(engine,name){
  assert(await menu.locator('summary').evaluate(e=>e===document.activeElement));
  await menu.locator('summary').click();await list.locator('a').last().click();
  await page.getByText('Step 15 of 15',{exact:true}).waitFor();
+ await page.waitForLoadState('load');await page.evaluate(()=>document.fonts.ready);
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  const nojs=await browser.newContext({javaScriptEnabled:false});const plain=await nojs.newPage();await plain.goto(url);if(hosted){
    await plain.getByRole('link',{name:/Start Puppy face/i}).click();
    for(const [id,title,count] of itinerary){
      assert.equal(await plain.locator('h1').innerText(),title);
      await plain.getByRole('link',{name:'Begin folding'}).click();
-     assert(await plain.locator('.still-after img').isVisible());
+     await plain.locator('.still-after img').waitFor({state:'visible'});
+     await plain.waitForFunction(()=>{const img=document.querySelector('.still-after img');return img && img.complete && img.naturalWidth>0;});
      for(let n=1;n<count;n++)await plain.getByRole('link',{name:'Next step',exact:true}).click();
      await plain.getByRole('link',{name:'Check finished model'}).click();
      await plain.getByRole('link',{name:id===itinerary.at(-1)[0]?'Back to lessons':'Next lesson',exact:true}).click();

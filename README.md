@@ -2,8 +2,15 @@
 
 Learn origami with real paper. Open the [live course](https://origami.plosca.ru/). This repository builds the Roc-hosted app, standalone HTML and printable booklet.
 
+## Paper guide
+
+Six movement examples and six common folding problems link to specific lesson steps. The guide remembers the source lesson and position in the address, so looking up another model does not update its progress. A learner can return to their own fold directly, or revisit the same guide section. The hosted guide and examples also work without JavaScript. The offline no-script edition links within the full course and uses browser Back to retrace a lookup. The printable guide is page 2 of the booklet; each entry lists its lesson, step and printed page.
+
+A seventh model is deferred until a physical trial establishes useful landmarks and an observed beginner can follow the critical fold. This release adds practice and recovery for the existing six models.
+
 ## Structure
 
+- `course/reference.js` owns the guide entries and generates their reading and print links.
 - `course/lessons.js` owns the original text, step order, layer selection, and geometric destinations. `paper.js` constructs the diagrams and creases. `fan.js` models the pleated stack and end-on zigzag. `teller.js` uses the shared fold geometry for the flat steps and models four hinged finger pockets for the opening. The same authored course feeds the Roc server, offline player and booklet.
 - `roc/app/main.roc`, `routes.json` and `views/` implement the server-rendered catalog, paper guide, preparations, numbered steps and finish checks. The build creates `Course.roc` plus the native render modules.
 - `course/controls.js` handles browser playback, pause, stills and 3D inspection. `state.js` keeps progress on the device. `hosted.js` enhances the real pages. `views.js` and `standalone.js` support file-only use.
@@ -14,7 +21,7 @@ Learn origami with real paper. Open the [live course](https://origami.plosca.ru/
 Use an Apple Silicon Mac with Roc 0.1.0, Zig 0.17.1, Node.js, Python 3, Xcode command-line tools and Google Chrome. For the booklet and tests, install the two development dependencies and the matching Playwright WebKit browser. The distributed application has no npm dependencies.
 
 ```sh
-npm install
+npm ci
 npx playwright install webkit
 ./build.sh /path/to/roc-web-framework /path/to/roc-web-sdk-0.1.0-arm64mac.tar.gz
 ```
@@ -30,6 +37,7 @@ node tests/geometry.cjs
 node tests/review.cjs --hosted
 node tests/review.cjs
 node tests/parity.cjs
+node tests/reference.cjs
 swift tests/readqr.swift tests/qr.png http://127.0.0.1:8747/
 ```
 

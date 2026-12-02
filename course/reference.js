@@ -1,0 +1,72 @@
+// Canonical examples in the authored course. Images use existing still frames.
+const foldReference={
+ moves:[
+  {title:'Match corners',clue:'Pin the two tips together. Slide your other finger from the middle of the fold toward each end.',id:'dog',n:1,art:'before'},
+  {title:'Separate one layer',clue:'Rub the paired tips apart until your fingertip catches the gap. Lift just the tip facing you.',id:'cup',n:4,art:'before'},
+  {title:'Fold behind',clue:'Lift the paper off the table and bend the tip away. Feel for the flap on the back.',id:'cup',n:5,art:'before'},
+  {title:'Tuck a tip inside',clue:'Lift the pocket lip with a fingertip. Feed the loose tip into the same gap.',id:'mark',n:5,art:'before'},
+  {title:'Alternate ridges and valleys',clue:'Run a finger across the near edge. The folds alternate up and down under your finger.',id:'fan',n:5,art:'before'},
+  {title:'Open and squash a pocket',clue:'Hold the lower wall flat. Sweep upward to catch the lip of the pocket above it.',id:'house',n:8,art:'open'}
+ ],
+ fixes:[
+  {title:'Both cup tips came down',clue:'Raise both tips. Rub them apart and lower only the front one. Feel for one tip still pointing up.',id:'cup',n:4},
+  {title:'The fan opens flat in one spot',clue:'Spread that part open. Lift the odd-numbered crease and let its neighbor dip. Feel for a zigzag along the edge.',id:'fan',n:5},
+  {title:'The whole side of the house opened',clue:'Close the door to the middle. Pin its lower half with your thumb and slide a fingertip up to the horizontal lip.',id:'house',n:8},
+  {title:'The bookmark tip is on the outside',clue:'Lift the loose tip out of the way. Find the gap behind the lip first, then feed the tip beneath it.',id:'mark',n:5},
+  {title:'The puppy’s chin shows a flap',clue:'Open the chin. Bend both layers behind the face and feel along the new straight edge.',id:'dog',n:4},
+  {title:'I see triangles where my fingers should go',clue:'Turn the whole fortune teller over. Feel for four square flaps with loose inner corners.',id:'teller',n:14}
+ ]
+};
+const sectionTitles={fixes:'Quick fixes',moves:'Moves',symbols:'Symbols',paper:'Paper'};
+function foldOrigin(key){
+ const match=/^([a-z]+)\.(0|[1-9]\d*)$/.exec(key||'');
+ if(!match)return null;
+ const model=lessons.find(m=>m.id===match[1]),n=Number(match[2]);
+ return model&&n<=model.steps.length+1?{id:model.id,n,key:model.id+'.'+n}:null;
+}
+function guideHash(origin,section=''){
+ return '#guide'+(section||origin?'/'+(section||'top'):'')+(origin?'/'+origin.key:'');
+}
+function escapeGuideText(value){
+ return value.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+}
+// On iOS an explicitly named link with decorative descendants exposes its
+// entire hit area to accessibility, including the space around the text.
+function guideLink(href,label,classes='',iconMarkup=''){
+ const words=escapeGuideText(label);
+ return '<a'+(classes?' class="'+classes+'"':'')+' href="'+escapeGuideText(href)+'" aria-label="'+words+'">'+iconMarkup+'<span aria-hidden="true">'+words+'</span></a>';
+}
+function guideEntries(section,mode,origin){
+ return foldReference[section].map(e=>{
+  const model=lessons.find(m=>m.id===e.id);
+  let link;
+  if(mode==='native')link='/lessons/'+e.id+'/steps/'+e.n+'?ref='+section+'{{ example_suffix }}';
+  else if(mode==='book')link='#book-step-'+e.id+'-'+e.n;
+  else link='#example/'+section+'/'+e.id+'/'+e.n+(origin?'/'+origin.key:'');
+  let art='';
+  if(e.art&&mode!=='book'){
+    const graphic=mode==='native'?'<img alt="" src="/assets/'+e.id+'-'+e.n+'-'+e.art+'.svg">':diagram(model,e.n-1,e.art==='after'?1:e.art==='open'?.5:0,{arrows:e.art==='before'});
+    art='<span class="move-art" aria-hidden="true">'+graphic+'</span>';
+  }
+  const target=model.title+' · Step '+e.n;
+  const fullName=escapeGuideText(e.title+'. '+e.clue+' '+target);
+  return '<li><a class="lookup-row" href="'+escapeGuideText(link)+'" aria-label="'+fullName+'">'+art+'<span aria-hidden="true"><strong>'+escapeGuideText(e.title)+'</strong><span class="lookup-clue">'+escapeGuideText(e.clue)+'</span><span class="lookup-step">'+escapeGuideText(target)+'</span></span></a></li>';
+ }).join('');
+}
+function referenceGuide(mode,origin){
+ const id=key=>mode==='book'?'book-'+key:key;
+ const jump=key=>mode==='file'?guideHash(origin,key):'#'+id(key);
+ const home=mode==='native'?'/':'#home';
+ const arrow='<svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>';
+ const returnHref=mode==='native'?'{{ return_url }}':origin?'#lesson/'+origin.id+'/'+origin.n:'';
+ const back=returnHref?guideLink(returnHref,'Return to my fold','back return-fold',arrow):'';
+ const heading=(key,title)=>'<h2 id="'+id(key)+'" tabindex="-1">'+title+'</h2>';
+ const sections=Object.keys(sectionTitles).map(key=>guideLink(jump(key),sectionTitles[key])).join('');
+ return '<main id="'+(mode==='book'?'book-guide':'content')+'" class="guide wrap reference-guide">'+'<h1 tabindex="-1">Paper guide</h1><nav class="guide-jumps" aria-label="Paper guide sections">'+sections+'</nav>'+
+ (mode==='book'?'<p>Use your browser’s Back button to return to the fold you left.</p>':'')+
+ '<section>'+heading('fixes','Quick fixes')+'<ul class="lookup-list">'+guideEntries('fixes',mode,origin)+'</ul></section>'+
+ '<section>'+heading('moves','Moves')+'<ul class="lookup-list">'+guideEntries('moves',mode,origin)+'</ul></section>'+
+ '<section>'+heading('symbols','Symbols')+guideLegend()+'<p>Keep the top of the drawing facing away from you. “Front” is the paper layer facing you.</p></section>'+
+ '<section>'+heading('paper','Paper')+'<p>Start with a square about 15 cm across. Use plain paper or start with the lighter side facing up.</p><h3>Only have printer paper?</h3><p>Bring a top corner across until the short top edge lies exactly on the opposite long edge. Crease. Fold the uncovered strip back. Cut or tear along that crease, then open the triangle into a square.</p><h3>Use the player</h3><p>Compare Before and After at your own pace. Use Open pocket on the house to see the middle pose. Each step includes a check and help for a missed fold.</p></section>'+
+ (mode==='book'?'':'<a class="primary" href="'+home+'">Choose a lesson</a>')+(back?(mode==='native'?'{{?has_origin}}<div class="guide-return">'+back+'</div>{{/has_origin}}':'<div class="guide-return">'+back+'</div>'):'')+'</main>';
+}

@@ -11,3 +11,4 @@ tests/*.png
 .DS_Store
 roc/.sdk.install.lock
 __pycache__/
+roc/app/views/Guide.html

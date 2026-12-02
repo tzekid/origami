@@ -1,8 +1,8 @@
 function enhanceServer(){
  const body=document.documentElement.dataset;
- current=lessons.find(m=>m.id===body.model)||null;currentPage=body.page;currentIndex=Number(body.position)-1;
+ current=lessons.find(m=>m.id===body.model)||null;currentPage=body.page==='example'?'step':body.page;currentIndex=Number(body.position)-1;
  document.body.classList.toggle('at-step',currentPage==='step');
- if(current){saved.where[current.id]=Number(body.position);saved.last=current.id;persist();}
+ if(current&&body.page!=='example'){saved.where[current.id]=Number(body.position);saved.last=current.id;persist();}
  if(currentPage==='home'){
    const action=catalogAction(),cta=document.querySelector('.intro .primary');
    cta.href=action.href;

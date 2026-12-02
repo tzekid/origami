@@ -67,3 +67,16 @@ document.addEventListener('keydown',event=>{
  const menu=document.querySelector('.step-menu[open]');
  if(menu){menu.open=false;menu.querySelector('summary').focus();event.preventDefault();}
 });
+
+// Fragment links keep native keyboard behavior. File routes also handle a
+// second tap on the active section, which does not emit a hashchange.
+document.addEventListener('click',event=>{
+ const jump=event.target.closest('.guide-jumps a');
+ if(!jump)return;
+ document.documentElement.classList.toggle('guide-pointer',event.detail>0);
+ if(!hosted&&jump.hash===location.hash){
+  const heading=document.getElementById(jump.hash.split('/')[1]);
+  if(heading){event.preventDefault();heading.focus({preventScroll:true});heading.scrollIntoView();}
+ }
+});
+document.addEventListener('keydown',()=>document.documentElement.classList.remove('guide-pointer'));
