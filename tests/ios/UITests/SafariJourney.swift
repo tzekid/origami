@@ -58,6 +58,69 @@ final class SafariJourney: XCTestCase {
         }
         capture("Returned to puppy fold after three lookups")
     }
+    func checkStudyButtons(_ labels: [String], file: StaticString = #filePath, line: UInt = #line) {
+        let web = safari.webViews.firstMatch
+        for label in labels {
+            let item = web.buttons.matching(NSPredicate(format: "label == %@", label)).firstMatch
+            XCTAssertTrue(item.waitForExistence(timeout: 5), label, file: file, line: line)
+            XCTAssertGreaterThanOrEqual(item.frame.width, 43.9, label, file: file, line: line)
+            XCTAssertGreaterThanOrEqual(item.frame.height, 43.9, label, file: file, line: line)
+        }
+    }
+
+    func openCatalogStep(_ model: String, _ step: String) {
+        let web = safari.webViews.firstMatch
+        let lesson = web.links.matching(NSPredicate(format: "label CONTAINS %@", model)).firstMatch
+        XCTAssertTrue(lesson.waitForExistence(timeout: 10))
+        lesson.tap()
+        if web.links["Begin folding"].waitForExistence(timeout: 2) { tap("Begin folding") }
+        if web.links["Revisit the last fold"].exists { tap("Revisit the last fold") }
+        tap("Steps")
+        tap(step)
+    }
+
+    // Open the course catalog on the target origin in Simulator Safari first.
+    func testGuidedSpatialFolds() throws {
+        continueAfterFailure = false
+        safari.activate()
+        let web = safari.webViews.firstMatch
+        openCatalogStep("Paper cup", "4. Lower only the front tip")
+        XCTAssertTrue(web.staticTexts["Lower only the front tip"].waitForExistence(timeout: 10))
+        tap("After")
+        tap("Guided 3D")
+        checkStudyButtons(["Diagram", "Guided 3D", "See the tips", "See the hinge", "Aligned", "Separated", "Landed"])
+        tap("See the hinge")
+        tap("Aligned")
+        tap("Separated")
+        tap("Landed")
+        capture("Cup front tip landed with rear tip held up")
+        tap("Adjust the fold")
+        let range = web.sliders.firstMatch
+        XCTAssertTrue(range.waitForExistence(timeout: 5))
+        if !range.isHittable { web.swipeUp() }
+        let oldValue = range.value as? String
+        range.coordinate(withNormalizedOffset: CGVector(dx: 0.37, dy: 0.5)).tap()
+        XCTAssertNotEqual(range.value as? String, oldValue)
+        tap("See the tips")
+        tap("Diagram")
+        tap("All lessons")
+        openCatalogStep("Flat house", "8. Open the left roof pocket")
+        for (number, side) in [(8, "left"), (9, "right")] {
+            XCTAssertTrue(web.staticTexts["Step \(number) of 10"].waitForExistence(timeout: 10))
+            tap("Guided 3D")
+            checkStudyButtons(["Look inside", "Check the ridge", "Closed", "Open pocket", "Flat roof"])
+            tap("Closed")
+            tap("Open pocket")
+            tap("Look inside")
+            capture("Inside the \(side) roof pocket")
+            tap("Check the ridge")
+            tap("Flat roof")
+            capture("Landed \(side) ridge")
+            tap("Diagram")
+            tap("Next step")
+        }
+        XCTAssertTrue(web.staticTexts["Step 10 of 10"].waitForExistence(timeout: 10))
+    }
     func testFoldOnPhone() throws {
         continueAfterFailure = false
         safari.activate()
@@ -71,7 +134,7 @@ final class SafariJourney: XCTestCase {
         tap("Next step");tap("Next step");tap("Check finished model");tap("Mark complete")
         tap("Next lesson");tap("Begin folding")
         tap("Next step");tap("Next step");tap("Next step")
-        capture("Phone layer check");tap("Inspect the layers in 3D")
+        capture("Phone layer check");tap("Guided 3D");tap("Adjust the fold")
         let slider = web.sliders.firstMatch
         XCTAssertTrue(slider.waitForExistence(timeout: 4))
         web.swipeUp()
@@ -79,7 +142,7 @@ final class SafariJourney: XCTestCase {
         let prior = slider.value as? String
         slider.coordinate(withNormalizedOffset: CGVector(dx: 0.82, dy: 0.5)).tap()
         XCTAssertNotEqual(slider.value as? String, prior)
-        capture("Phone 3D view");tap("Next step");tap("Next step");tap("Check finished model");tap("Mark complete")
+        capture("Phone 3D view");tap("Diagram");tap("Next step");tap("Next step");tap("Check finished model");tap("Mark complete")
         tap("Next lesson");tap("Begin folding")
         tap("Next step");tap("Next step");tap("Next step");tap("Next step")
         capture("Phone bookmark tuck");tap("Next step");tap("Check finished model");tap("Mark complete")

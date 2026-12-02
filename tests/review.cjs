@@ -34,9 +34,13 @@ async function run(engine,name){
     await page.getByText('Steps',{exact:true}).click();await page.getByRole('link',{name:'2. Fold the left ear'}).click();await page.getByRole('link',{name:'Next step'}).click();
    }
    if(n===4 && id==='cup'){
-    await shot(page,name+'-phone-player');await page.getByText('Inspect the layers in 3D',{exact:true}).click();
-    await page.locator('#camera').selectOption('side');assert.match(await page.locator('#camera-status').textContent(),/Side view/);const before=await page.locator('#depth-drawing').innerHTML();await page.locator('#fold-depth').fill('77');assert.notEqual(await page.locator('#depth-drawing').innerHTML(),before);
+    await shot(page,name+'-phone-player');await page.getByRole('button',{name:'Guided 3D'}).click();
+    await page.locator('[data-study-camera="1"]').click();
+    await page.getByText('Adjust the fold',{exact:true}).click();
+    const before=await page.locator('[data-study-art]').innerHTML();
+    await page.locator('#fold-depth').fill('77');assert.notEqual(await page.locator('[data-study-art]').innerHTML(),before);
     await audit('cup 3D');await shot(page,name+'-depth');
+    await page.getByRole('button',{name:'Diagram',exact:true}).click();
    }
    if((id==='fan'&&n===5)||(id==='teller'&&n===15)){
      await audit(id);await page.getByRole('button',{name:'Play fold',exact:true}).click();

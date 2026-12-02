@@ -2,9 +2,11 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const src=__dirname, course=path.resolve(process.env.ORIGAMI_OUTPUT||path.resolve(src,'../dist/Origami'));
 fs.mkdirSync(course,{recursive:true});
 const read=file=>fs.readFileSync(path.join(src,file),'utf8');
-const data=read('lessons.js'),geo=['fan.js','teller.js','house.js','paper.js'].map(read).join('\n'),views=read('views.js'),ui=[read('state.js'),read('reference.js'),views,read('controls.js'),read('standalone.js')].join('\n').replace('__COVER__','data:image/webp;base64,'+fs.readFileSync(path.join(src,'cover.webp')).toString('base64'));
+const data=read('lessons.js'),geo=['fan.js','teller.js','house.js','paper.js','depth-scenes.js'].map(read).join('\n'),views=read('depth-panel.js')+'\n'+read('views.js'),ui=[read('state.js'),read('reference.js'),views,read('controls.js'),read('depth-controls.js'),read('standalone.js')].join('\n').replace('__COVER__','data:image/webp;base64,'+fs.readFileSync(path.join(src,'cover.webp')).toString('base64'));
 const env=vm.createContext({});vm.runInContext(data+'\n'+geo,env);
-const {lessons,diagram,diagramCaption}=vm.runInContext('({lessons,diagram,diagramCaption})',env);
+const {lessons,diagram,diagramCaption,foldDepth}=vm.runInContext('({lessons,diagram,diagramCaption,foldDepth})',env);
+vm.runInContext(read('depth-panel.js'),env);
+const {depthPanel,depthStills}=vm.runInContext('({depthPanel,depthStills})',env);
 const font='@font-face{font-family:Bricolage;src:url(data:font/woff2;base64,'+fs.readFileSync(path.join(src,'heading-latin.woff2')).toString('base64')+') format("woff2");font-weight:200 800;font-style:normal;font-display:swap}';
 const graphic={
  paper:'<path d="M2 6l12-3 7 4-6 14-4-8-9-7zM2 6l12 3 7-2M14 9l-3 4 4 8"/>',
@@ -21,13 +23,17 @@ const pocket=vm.runInContext(cutaway+';pocketDiagram()',env);
 const legend=views.slice(views.indexOf('function guideLegend('),views.indexOf('function prep('));
 vm.runInContext(read('reference.js')+'\n'+legend,env);
 const {referenceGuide,foldReference}=vm.runInContext('({referenceGuide,foldReference})',env);
-function step(m,s,i){
+function step(m,s,i,includeStudyStills=false){
  const f=diagram(m,i,0,{arrows:true}),r=diagram(m,i,1);
- const middle=s.squash?'<div class="middle-frame">'+diagram(m,i,.5)+'<small>Open pocket</small><p class="diagram-caption">'+diagramCaption(s,.5)+'</p></div>':'';
- const example=s.inspect?'<aside><div>'+diagram(m,i,.46,{inspect:'side'})+'</div><span>Side view. The front flap lifts away while the rear tip stays still.</span></aside>':s.tuck?'<aside><div>'+pocket+'</div><span>Side view. The dashed tip goes into the pocket.</span></aside>':'';
+ const spatial=foldDepth.available(m,i);
+ const printedPose=!includeStudyStills&&spatial?foldDepth.meta(m,i).poses[1]:null;
+ const middle=printedPose
+   ? '<div class="middle-frame">'+foldDepth.draw(m,i,{pose:1,camera:0})+'<small>'+printedPose.label+' · angled view</small><p class="diagram-caption">'+printedPose.cue+'</p></div>'
+   : s.squash?'<div class="middle-frame">'+diagram(m,i,.5)+'<small>Open pocket</small><p class="diagram-caption">'+diagramCaption(s,.5)+'</p></div>':'';
+ const example=spatial&&includeStudyStills?depthStills(m,i,true):s.tuck?'<aside><div>'+pocket+'</div><span>Side view. The dashed tip goes into the pocket.</span></aside>':'';
  return '<article id="book-step-'+m.id+'-'+(i+1)+'"><h3>'+ (i+1)+'. '+s.name+'</h3><figure><div>'+f+'<small>'+(s.beforeLabel||(s.open?'Closed cup':s.behind?'Fold behind':s.tuck?'Tuck inside':'Fold path'))+'</small>'+(s.captions?'<p class="diagram-caption">'+diagramCaption(s,0)+'</p>':'')+'</div>'+middle+'<div>'+r+'<small>After</small>'+(s.captions?'<p class="diagram-caption">'+diagramCaption(s,1)+'</p>':'')+'</div></figure><p>'+s.action+'</p><p><b>Check.</b> '+s.check+'</p><p><b>If you get stuck.</b> '+s.fix+'</p>'+example+'</article>';
 }
-const staticBook='<main class="static-book" id="content"><h1>Your first folds</h1><p>Work at your own pace. Keep the paper aligned with the drawing. When the picture has two dots, move the solid dot to the open one. A broken travel arrow takes the flap behind the model. Check each result before you continue.</p><a class="book-guide-link" href="#book-fixes" aria-label="Paper guide and quick fixes"><span aria-hidden="true">Paper guide and quick fixes</span></a>'+referenceGuide('book').replace('<main ','<section ').replace('</main>','</section>').replace('<h1 tabindex="-1">Paper guide</h1>','<h2>Paper guide</h2>')+lessons.map(m=>'<section><h2>'+m.title+'</h2><p>'+m.prep+'</p>'+m.steps.map((s,i)=>(step(m,s,i).replace('</article>','<a class="book-guide-link" href="#book-fixes" aria-label="More quick fixes"><span aria-hidden="true">More quick fixes</span></a></article>'))).join('')+'<p><b>Try it.</b> '+m.proof+'</p></section>').join('')+'</main>';
+const staticBook='<main class="static-book" id="content"><h1>Your first folds</h1><p>Work at your own pace. Keep the paper aligned with the drawing. When the picture has two dots, move the solid dot to the open one. A broken travel arrow takes the flap behind the model. Check each result before you continue.</p><a class="book-guide-link" href="#book-fixes" aria-label="Paper guide and quick fixes"><span aria-hidden="true">Paper guide and quick fixes</span></a>'+referenceGuide('book').replace('<main ','<section ').replace('</main>','</section>').replace('<h1 tabindex="-1">Paper guide</h1>','<h2>Paper guide</h2>')+lessons.map(m=>'<section><h2>'+m.title+'</h2><p>'+m.prep+'</p>'+m.steps.map((s,i)=>(step(m,s,i,true).replace('</article>','<a class="book-guide-link" href="#book-fixes" aria-label="More quick fixes"><span aria-hidden="true">More quick fixes</span></a></article>'))).join('')+'<p><b>Try it.</b> '+m.proof+'</p></section>').join('')+'</main>';
 const header='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#faf9f5"><title>Your first folds | Origami</title>';
 const credits='<!-- Original course text, geometry and diagrams. Bricolage Grotesque licence follows.\n'+read('font-license.txt').replaceAll('--','—')+'\n-->';
 const standalone=header+'<style>'+font+read('layout.css')+'</style></head><body>'+credits+sprites+'<a href="#content" class="skip">Skip to lesson content</a><div id="app"></div><noscript>'+staticBook+'</noscript><script>'+data+'\n'+geo+'\n'+ui+'</script></body></html>';
@@ -41,7 +47,7 @@ pages.push('');
 
 for(const [idx,m] of lessons.entries()){
  for(let i=0;i<m.steps.length;){
-   const count=m.steps[i].squash||m.steps[i+1]?.squash?1:2;
+   const count=foldDepth.available(m,i)||foldDepth.available(m,i+1)?1:2;
    for(let j=0;j<count&&i+j<m.steps.length;j++)printedPage.set(m.id+'.'+(i+j+1),pages.length+1);
    pages.push('<section class="sheet" '+(i===0?'id="print-'+m.id+'"':'')+'><div class="series">Lesson '+(idx+1)+' of '+lessons.length+' · '+m.skill+'</div><h2>'+m.title+'</h2>'+(i===0?'<p class="prep">'+m.prep+'</p>':'')+m.steps.slice(i,i+count).map((s,j)=>step(m,s,i+j)).join('')+(i+count>=m.steps.length?'<footer><b>Try it.</b> '+m.proof+'</footer>':'')+ '</section>');
    i+=count;
@@ -63,10 +69,10 @@ fs.writeFileSync(path.join(pub,'first-folds.html'),standalone);
 fs.writeFileSync(path.join(pub,'studio.css'),"@font-face{font-family:Bricolage;src:url('/assets/heading-latin.woff2') format('woff2');font-weight:200 800;font-display:swap}"+read('layout.css'));
 fs.copyFileSync(path.join(src,'cover.webp'),path.join(pub,'cover.webp'));
 fs.copyFileSync(path.join(src,'heading-latin.woff2'),path.join(pub,'heading-latin.woff2'));
-const motionFields=['from','to','first','only','behind','tag','tuck','open','inspect','beforeLabel','flip','pockets','reopen','captions','squash'];
+const motionFields=['from','to','first','only','behind','tag','tuck','open','depthStudy','beforeLabel','flip','pockets','reopen','captions','squash'];
 const motionModels=lessons.map(({id,title,color,light,steps})=>({id,title,color,light,steps:steps.map(step=>Object.fromEntries(motionFields.filter(k=>k in step).map(k=>[k,step[k]])))}));
 const coordinates=data.slice(0,data.indexOf('const lessons ='))+'\n'+data.slice(data.indexOf('function diagramCaption('));
-const interactive=[coordinates,'const lessons='+JSON.stringify(motionModels)+';',geo,read('state.js'),read('controls.js'),read('hosted.js')].join('\n');
+const interactive=[coordinates,'const lessons='+JSON.stringify(motionModels)+';',geo,read('state.js'),read('controls.js'),read('depth-controls.js'),read('hosted.js')].join('\n');
 fs.writeFileSync(path.join(pub,'player.js'),interactive);
 fs.writeFileSync(path.join(appDir,'chrome.html'),sprites+'<a href="#content" class="skip">Skip to lesson content</a>');
 vm.runInContext("const hosted=true;const saved={where:{},done:[],last:''};"+read('state.js').slice(read('state.js').indexOf('const icon='))+views,env);
@@ -92,13 +98,13 @@ const records=lessons.map((m,idx)=>{
    if(s.squash)fs.writeFileSync(path.join(pub,stem+'-open.svg'),diagram(m,i,.5));
    const screen=vm.runInContext('studio(lessons['+idx+'],'+(i+1)+')',env);
    let aids='';
-   if(s.inspect){
-     aids=screen.match(/<details class="help inspect">[\s\S]*?<\/details>/)[0].replace('class="depth-actions"','class="depth-actions js-only"');
-     aids=aids.replace('<div class="depth-stage" id="depth-drawing"></div>','<div class="depth-stage" id="depth-drawing">'+diagram(m,i,.45,{inspect:'side'})+'</div>');
+   if(foldDepth.available(m,i)){
+     fs.writeFileSync(path.join(pub,stem+'-depth-1-side.svg'),foldDepth.draw(m,i,{pose:1,camera:1}));
+     for(const pose of [0,1,2])fs.writeFileSync(path.join(pub,stem+'-depth-'+pose+'.svg'),foldDepth.draw(m,i,{pose,camera:0}));
    }
    if(s.tuck)aids=screen.match(/<div class="inline-pocket">[\s\S]*?<\/div>/)[0];
-   return {number:i+1,name:s.name,action:s.action,check:s.check,recovery:s.fix,before:'/assets/'+stem+'-before.svg',after:'/assets/'+stem+'-after.svg',middle:s.squash?'/assets/'+stem+'-open.svg':'',middle_caption:s.squash?diagramCaption(s,.5):'',before_caption:diagramCaption(s,0),after_caption:diagramCaption(s,1),board_label:s.beforeLabel||(s.open?'Closed cup':'Stripes move'),direction:s.behind?'Fold behind':s.tuck?'Tuck inside':'',aids};
+   return {number:i+1,name:s.name,action:s.action,check:s.check,recovery:s.fix,before:'/assets/'+stem+'-before.svg',after:'/assets/'+stem+'-after.svg',middle:s.squash?'/assets/'+stem+'-open.svg':'',middle_caption:s.squash?diagramCaption(s,.5):'',before_caption:diagramCaption(s,0),after_caption:diagramCaption(s,1),board_label:s.beforeLabel||(s.open?'Closed cup':'Stripes move'),direction:s.behind?'Fold behind':s.tuck?'Tuck inside':'',aids,depth_study:depthPanel(m,i,true)};
  })};
 });
-const types='Course :: [].{\n\nFold : { number : U64, name : Str, action : Str, check : Str, recovery : Str, before : Str, after : Str, middle : Str, middle_caption : Str, before_caption : Str, after_caption : Str, board_label : Str, direction : Str, aids : Str }\nModel : { next_slug : Str, slug : Str, title : Str, order : Str, intro : Str, skill : Str, prep : Str, goal : Str, proof : Str, steps : List(Fold) }\n\nmodels : List(Model)\nmodels = ';
+const types='Course :: [].{\n\nFold : { number : U64, name : Str, action : Str, check : Str, recovery : Str, before : Str, after : Str, middle : Str, middle_caption : Str, before_caption : Str, after_caption : Str, board_label : Str, direction : Str, aids : Str, depth_study : Str }\nModel : { next_slug : Str, slug : Str, title : Str, order : Str, intro : Str, skill : Str, prep : Str, goal : Str, proof : Str, steps : List(Fold) }\n\nmodels : List(Model)\nmodels = ';
 fs.writeFileSync(path.join(appDir,'Course.roc'),types+rocVal(records)+'\n}\n');

@@ -20,7 +20,6 @@ function enhanceServer(){
    finishLinks.innerHTML='<p class="complete-label">'+icon('check')+'Lesson complete</p><a class="primary" href="'+(next?catalogLink(next):'/')+'">'+(next?'Next lesson':'Back to lessons')+icon('forward')+'</a><a class="back" href="'+modelPath(current,current.steps.length)+'">Revisit the last fold</a>';
  }else if(currentPage==='step'){
    if(motion.matches)drawPhase(0);
-   renderDepth();
  }
  document.documentElement.classList.add('enhanced');
 }

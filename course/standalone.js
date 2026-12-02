@@ -16,7 +16,6 @@ function renderRoute({focus=true}={}){
  if(part==='guide'&&Object.hasOwn(sectionTitles,id)){
    const section=document.getElementById(id);section.focus({preventScroll:true});section.scrollIntoView();
  }
- renderDepth();
  if(currentPage==='step'&&motion.matches)drawPhase(0);
  const main=app.querySelector('main');if(main)main.id='content';
 }

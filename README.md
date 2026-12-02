@@ -13,7 +13,7 @@ A seventh model is deferred until a physical trial establishes useful landmarks 
 - `course/reference.js` owns the guide entries and generates their reading and print links.
 - `course/lessons.js` owns the original text, step order, layer selection, and geometric destinations. `paper.js` constructs the diagrams and creases. `fan.js` models the pleated stack and end-on zigzag. `teller.js` uses the shared fold geometry for the flat steps and models four hinged finger pockets for the opening. The same authored course feeds the Roc server, offline player and booklet.
 - `roc/app/main.roc`, `routes.json` and `views/` implement the server-rendered catalog, paper guide, preparations, numbered steps and finish checks. The build creates `Course.roc` plus the native render modules.
-- `course/controls.js` handles browser playback, pause, stills and 3D inspection. `state.js` keeps progress on the device. `hosted.js` enhances the real pages. `views.js` and `standalone.js` support file-only use.
+- `course/controls.js` handles diagram playback, pause and still selection. `state.js` keeps progress on the device. `hosted.js` enhances the real pages. `views.js` and `standalone.js` support file-only use.
 - `packaging/` contains the private Wi-Fi launcher and offline QR encoder.
 
 ## Build
@@ -69,3 +69,17 @@ Copy `dist/linux` to the server together with its notices. Inside that directory
 ```sh
 ROC_WEB_ADDRESS=127.0.0.1 ROC_WEB_PORT=8747 ROC_WEB_PUBLIC=public ./origami-server
 ```
+
+## Guided 3D
+
+The cup’s front-tip fold and the two roof-pocket folds in the flat house offer a **Guided 3D** switch in the main diagram. On other steps, the flat drawing preserves the edge and corner alignment. Selecting a 3D stage or viewpoint keeps the learner on the same step. Returning to Diagram restores the prior 2D position.
+
+Each participating step declares a `depthStudy` in `course/lessons.js`. The two scene definitions in `course/depth-scenes.js` describe surfaces, material sides, the held paper, the crease or lip, and the final contact point in three dimensions. Cup geometry comes from the same clipped faces and hinge rotation as the diagram. A single pocket construction supplies the left roof and its mirror. The working-side interior stays light. The open pose uses connected panels with fixed edge lengths; its ridge and its destination are separate landmarks. The paper bends between the closed, open and flat states. The player presents those states individually.
+
+The browser projects the geometry into SVG from two named cameras. This keeps the surface strokes and projected annotations together. Roc serves the ordinary diagram and the generated study markup. With scripts disabled, a native disclosure shows four captioned stills. Both angles of the middle stage appear in the hosted and standalone editions. The booklet puts an angled intermediate next to the instructions. No camera access or graphics library is required.
+
+A matched prototype compared projected SVG with a real 24-bit WebGL depth buffer on macOS Chromium and WebKit at phone viewport dimensions. The two teaching viewpoints kept the important surfaces visible. A rear orbit hid the moving cup flap and invalidated the simple painter order. An independent geometric depth check and a GPU surface-ID comparison covered both selected cameras and both house pockets. Normal coplanar sheets require explicit layer ordering in either representation. These are geometric and browser checks; how much the chosen views improve novice folding requires observation with paper.
+
+Run `node tests/depth-geometry.cjs` for the hinge, landing, mirrored panel and occlusion checks. With the local server running, `node tests/depth.cjs` checks keyboard control, view and pose selection, phone layouts, read-only repair examples, saved progress, and static fallbacks in both browser engines.
+
+Run `node tests/depth-gpu.cjs` to compare the shipping SVG face order with a real WebGL depth buffer in Chromium and WebKit. WebGL is used only by this development test.

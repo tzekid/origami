@@ -38,7 +38,7 @@ const {lessons,diagram}=vm.runInContext('({lessons,diagram})',ctx);
  await pg.keyboard.press('Tab');assert.equal(await pg.evaluate(()=>document.activeElement.textContent),'Skip to lesson content');
  await pg.keyboard.press('Enter');assert.equal(await pg.evaluate(()=>document.activeElement.tagName),'H1');
  await pg.getByRole('link',{name:'Next step'}).focus();await pg.keyboard.press('Enter');await pg.waitForURL('**/steps/4');assert.equal(await pg.evaluate(()=>document.activeElement.tagName),'H1');
- await pg.getByText('Inspect the layers in 3D',{exact:true}).click();const slider=pg.getByRole('slider');await slider.focus();await pg.keyboard.press('ArrowRight');assert.match(await slider.getAttribute('aria-valuetext'),/rear tip/i);
+ await pg.getByRole('button',{name:'Guided 3D'}).click();await pg.getByText('Adjust the fold',{exact:true}).click();const slider=pg.getByRole('slider');await slider.focus();await pg.keyboard.press('ArrowRight');assert.match(await slider.getAttribute('aria-valuetext'),/rear tip/i);
  await pg.goBack();assert.equal(await pg.locator('h1').innerText(),'Meet the other end');
  // A returning five-model learner should see the newly released lesson first.
  const upgrade=await b.newContext();

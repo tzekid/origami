@@ -108,7 +108,7 @@ show_step = |m,n,section,origin| {
     has_direction:!s.direction.is_empty(),has_middle:!s.middle.is_empty(),middle:s.middle,middle_caption:s.middle_caption,has_caption:!s.before_caption.is_empty(),before_caption:s.before_caption,after_caption:s.after_caption,finish_label:"After",
     previous:if n==1 {Routes.lesson_path(m)} else {Routes.step_path({slug:m.slug,number:n-1})},
     next:if last {Routes.finish_path(m)} else {Routes.step_path({slug:m.slug,number:n+1})},
-    next_title:if last {"Check finished model"} else {"Next step"},items,prepare:Routes.lesson_path(m),tuck:s.direction=="Tuck inside",aids:Html.raw(s.aids),
+    next_title:if last {"Check finished model"} else {"Next step"},items,prepare:Routes.lesson_path(m),tuck:s.direction=="Tuck inside",aids:Html.raw(s.aids),depth_study:Html.raw(s.depth_study),
    })
    title="${m.title} · Step ${n.to_str()}"
    if reading {page_with_guide(title,body,"example",m.slug,n,reference_back)} else {page(title,body,"step",m.slug,n)}

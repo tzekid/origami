@@ -94,12 +94,6 @@ function hatchLayer(f,view){
  }
  return paths.join('');
 }
-function depthLabel(word,anchor,x,y,align){
- const end=[x+(align==='end'?3:-3),y-4];
- return line2(anchor,end,'fill="none" stroke="#344944" stroke-width="1.1"')+
-  '<circle cx="'+anchor[0]+'" cy="'+anchor[1]+'" r="2" fill="#344944"/>'+
-  '<text x="'+x+'" y="'+y+'" text-anchor="'+align+'" font-family="Arial,sans-serif" font-size="14" font-weight="bold" fill="#263B35" stroke="#EBEEE9" stroke-width="3.2" paint-order="stroke">'+word+'</text>';
-}
 function annot(v,step,lines) {
  const out=[], pen='#283B42';
  for(const [a,b] of lines){if(Math.hypot(a[0]-b[0],a[1]-b[1])<.005)continue;
@@ -142,8 +136,7 @@ function diagram(m,index,phase,opts={}){
    view.cy=m.id==='dog'?63:170;
    if(m.id==='mark'&&index>2)view.cy=186;
  }
- if(opts.inspect) {view.s=172;view.cx=146;view.cy=194;view.tilt=.25;view.yaw=opts.inspect==='side'?1.03:.42;}
- if(!opts.inspect && phase>0 && phase<1){view.tilt=.20;}
+ if(phase>0 && phase<1)view.tilt=.20;
  let drawing='';
  if(st.open){
    if(!phase) drawing=frames[index].map((f,i)=>sheet(f,m,{s:204,cx:160,cy:181},i)).join('');
@@ -163,18 +156,12 @@ function diagram(m,index,phase,opts={}){
      }
      drawing+=annot(view,st,result.lines);
    }
-   if(opts.inspect){
-     const axis=(st.from[1]+st.to[1])/2, d=st.from[1]-axis, theta=phase*Math.PI;
-     const front=project([0,axis+d*Math.cos(theta),-d*Math.sin(theta)],view);
-     drawing+=depthLabel('Rear tip',project(T,view),73,39,'end');
-     drawing+=depthLabel('Front tip',front,245,98,'start');
-   }
    if(isHero && m.id==='dog'){
      for(const x of [-.29,.29]){const [cx,cy]=project([x,.28],view);drawing+='<circle cx="'+cx+'" cy="'+cy+'" r="3.4" fill="#422E2C"/>';}
      drawing+=shape([[-.09,.52],[.09,.52],[0,.62]].map(p=>project(p,view)),'#422E2C','#422E2C');
    }
  }
- const bounds=opts.inspect||isHero||st.open?'0 0 320 228':
+ const bounds=isHero||st.open?'0 0 320 228':
    index>2 && m.id==='cup'?'79 14 162 177':index>2 && m.id==='mark'?'56 24 208 182':'0 0 320 228';
  return '<svg viewBox="'+bounds+'" preserveAspectRatio="xMidYMid meet" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg">'+drawing+'</svg>';
 }

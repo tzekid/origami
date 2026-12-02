@@ -16,14 +16,6 @@ function drawPhase(value){
  const playLabel=motion.matches?'Mid-fold':playing?'Pause':phase===1?'Replay':phase>0?'Continue':'Play fold';
  if(play.textContent!==playLabel)play.innerHTML=icon(motion.matches?'angle':playing?'pause':'play')+'<span>'+playLabel+'</span>';
 }
-function renderDepth(){
- const stage=document.querySelector('#depth-drawing');if(!stage)return;
- const control=document.querySelector('#fold-depth'),percent=Number(control.value);
- const detail=percent===0?'Both tips are aligned.':percent===100?'Front tip lies down over the rim. The rear tip still points up.':percent<50?'Front tip lifts away. The rear tip stays upright.':'Front tip moves down to the rim. The rear tip stays upright.';
- document.querySelector('#depth-value').value=percent+'%';
- control.setAttribute('aria-valuetext',percent+' percent. '+detail);
- stage.innerHTML=diagram(current,currentIndex,percent/100,{inspect:document.querySelector('#camera').value});
-}
 function motionPreference(){
  if(currentPage==='step'){stop();drawPhase(phase);}
 }
@@ -45,16 +37,12 @@ document.addEventListener('click',e=>{
    frame=requestAnimationFrame(tick);
  }
 });
-document.addEventListener('input',e=>{if(e.target.id==='fold-depth')renderDepth();});
 window.addEventListener('pagehide',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();drawPhase(phase);}});
 
-document.addEventListener('change',e=>{if(e.target.id!=='camera')return;
- renderDepth();
- document.querySelector('#camera-status').textContent=e.target.value==='side'?'Side view. The rear tip stays upright.':'Angled view. The front tip moves independently.';});
 document.addEventListener('toggle',e=>{
  const panel=e.target;
- if(!panel.matches?.('details.help[open]'))return;
+ if(!panel.matches?.('details.help[open],details.study-fine[open]'))return;
  const nav=document.querySelector('.step-nav');
  if(!nav||getComputedStyle(nav).position!=='sticky')return;
  const box=panel.getBoundingClientRect(),clearance=nav.getBoundingClientRect().top-10;
