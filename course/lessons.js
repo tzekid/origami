@@ -91,6 +91,26 @@ const tellerLesson = (() => {
 
 lessons.push(tellerLesson);
 
+const houseLesson={
+ id:'house',title:'Flat house',skill:'Open and squash a pocket',color:'#A96442',light:'#F8E5C5',
+ intro:'Open two little pockets into a roof. The first eave gives you a guide for the second.',
+ prep:'Place a square with one straight edge nearest you. Start lighter side up if the sides differ. The roof and wall shapes work with single-color paper too.',
+ goal:'A flat house with a short, level roof ridge. The eaves stick out equally beyond the walls.',
+ proof:'Lay the house flat. Trace up each outside wall until your finger reaches the eave projecting over the bare table. Both eaves should reach about one wall panel beyond the wall, at the same height.',
+ steps:[
+ {name:'Mark the horizontal middle',action:'Bring the far edge to the near edge. Match the corners, press, then open the square.',check:'A crease goes across the middle from left to right.',fix:'If your crease runs toward you, turn the square a quarter turn.',from:[0,-1],to:[0,1],reopen:true,beforeLabel:'Fold, then open'},
+ {name:'Bring the far edge in',action:'Bring the far edge to the middle crease. Match it along its length, press, and leave the flap down.',check:'The loose edge of the flap lies on the middle crease. The near half of the square is still open.',fix:'If an edge passes the middle crease, lift the flap and line its edge up with the crease.',from:[0,-1],to:[0,0]},
+ {name:'Meet it with the near edge',action:'Fold the near edge up to touch the first flap’s loose edge. Keep both flaps flat.',check:'You have a wide rectangle. Two loose edges meet in a horizontal seam.',fix:'If they overlap, lift the near flap and bring its edge just to the other edge.',from:[0,1],to:[0,0]},
+ {name:'Mark a line down the middle',action:'Bring the right end of the rectangle to the left end like closing a book. Press and reopen it.',check:'The new crease crosses the horizontal seam at its middle.',fix:'If one narrow flap came loose while you folded, put it back and take the whole right end.',from:[1,0],to:[-1,0],reopen:true,beforeLabel:'Fold, then open'},
+ {name:'Turn the rectangle over',action:'Hold the narrow flaps closed. Lift the right end and turn the whole rectangle over. Keep the near edge nearest you.',check:'The horizontal meeting edges are against the table. The vertical middle crease is still there.',fix:'If the two loose flaps face you, turn the rectangle over again.',flip:true,beforeLabel:'Turn the whole rectangle'},
+ {name:'Fold the left side in',action:'Bring the whole left edge to the vertical center crease. Press both layers together.',check:'The new flap has two small panels, one above the other. The right end still sticks out.',fix:'If just one thin flap moved, unfold it and lift the full left edge.',from:[-1,0],to:[0,0]},
+ {name:'Fold the right side in',action:'Bring the whole right edge to meet the left flap at the center.',check:'Four small squares face you. A short horizontal lip crosses each side halfway down.',fix:'If the door edges cross, lift the last flap and bring it only to the middle.',from:[1,0],to:[0,0]},
+ {name:'Open the left roof pocket',action:'Hold the lower-left wall flat. Slide a fingertip up the wall until it catches the horizontal lip. Slip underneath toward the closed far corner. Spread the pocket left and press its ridge down over the wall edge.',check:'A triangular eave reaches left. Its bottom edge is level with the lip on the untouched right side.',fix:'If the whole door swings open, put its inner edge back in the middle. Hold the lower panel still and enter only the upper pocket. Reopen a crooked pocket before pressing it flat again.',squash:'left',beforeLabel:'Enter the left pocket',captions:['Slip in at the horizontal lip, above the left wall.','Angled schematic. Hold at the ring. Lower the ridge onto the marked left wall edge.','One level eave projects to the left. The right pocket is still closed.']},
+ {name:'Match the right eave',action:'Keep the first eave flat. Hold the lower-right wall. Open the upper-right pocket at its horizontal lip, spread it right and press its ridge down over the right wall edge.',check:'The two eaves reach equally far on either side. Their bottom edges form one straight line.',fix:'If one eave tilts, lift just that pocket back into a tent. Align the raised ridge with the wall edge, then flatten it.',squash:'right',beforeLabel:'Enter the right pocket',captions:['Enter the right lip. The finished left eave stays flat.','Angled schematic. Hold at the ring. Lower the ridge onto the marked right wall edge.','Compare the height of both eaves across the middle.']},
+ {name:'Show the front of the house',action:'Hold the roof and wall together. Turn the whole flat model over from right to left to see the front of the house.',check:'A wide roof with a short flat ridge sits above a rectangular wall. No pocket is standing open.',fix:'If one side of the roof lifts, turn back to the pocket side, press that eave flat, and turn the model over again.',flip:true,beforeLabel:'Turn the house over'}
+ ]};
+lessons.push(houseLesson);
+
 function diagramCaption(step,phase){
  return step.captions?.[phase===0?0:phase===1?2:1]||'';
 }

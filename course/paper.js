@@ -59,7 +59,7 @@ function statesFor(m){
   }
   return states;
 }
-const scenes=Object.fromEntries(lessons.filter(m=>m.id!=='fan'&&m.id!=='teller').map(m=>[m.id,statesFor(m)]));
+const scenes=Object.fromEntries(lessons.filter(m=>m.id!=='fan'&&m.id!=='teller'&&m.id!=='house').map(m=>[m.id,statesFor(m)]));
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 function mix(a,b,k){return 'rgb('+rgb(a).map((v,i)=>Math.round(v*(1-k)+rgb(b)[i]*k)).join(',')+')';}
 function pointText(points){return points.map(p=>p.map(n=>n.toFixed(2)).join(',')).join(' ');}
@@ -132,6 +132,7 @@ function cupOpen(k,m){
  return out;
 }
 function diagram(m,index,phase,opts={}){
+ if(m.id==='house')return houseArt.draw(m,index,phase,opts);
  if(m.id==='fan')return fanArt.draw(m,index,phase,opts);
  if(m.id==='teller')return tellerArt.draw(m,index,phase,opts);
  const st=m.steps[index], frames=scenes[m.id], isHero=!!opts.hero;

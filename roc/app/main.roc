@@ -58,7 +58,7 @@ show_step = |m,n| {
    body=Step.render({
     slug:m.slug, title:m.title,num:n.to_str(),count:m.steps.len().to_str(),name:s.name,action:s.action,check:s.check,
     recovery:s.recovery,before:s.before,after:s.after,board_label:s.board_label,direction:s.direction,
-    has_direction:!s.direction.is_empty(),has_caption:!s.before_caption.is_empty(),before_caption:s.before_caption,after_caption:s.after_caption,finish_label:"After",
+    has_direction:!s.direction.is_empty(),has_middle:!s.middle.is_empty(),middle:s.middle,middle_caption:s.middle_caption,has_caption:!s.before_caption.is_empty(),before_caption:s.before_caption,after_caption:s.after_caption,finish_label:"After",
     previous:if n==1 {Routes.lesson_path(m)} else {Routes.step_path({slug:m.slug,number:n-1})},
     next:if last {Routes.finish_path(m)} else {Routes.step_path({slug:m.slug,number:n+1})},
     next_title:if last {"Check finished model"} else {"Next step"},items,prepare:Routes.lesson_path(m),tuck:s.direction=="Tuck inside",aids:Html.raw(s.aids),

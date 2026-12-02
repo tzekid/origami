@@ -31,3 +31,8 @@ html[data-server]:not(.enhanced) .js-only{display:none}
 .ticks i{flex:1;min-width:2px;max-width:14px}
 
 .offline-links{margin-top:30px;border-top:1px solid var(--line);padding-top:18px}.offline-links h2{font-size:1.55rem;margin-bottom:8px}.offline-links a{display:inline-flex;align-items:center;min-height:44px;color:var(--accent)}
+
+.house .specimen,.house .prep-sample{background:#eee3cf}.board-tools:has([data-view=".5"]) .seg{flex:1}.board-tools:has([data-view=".5"]) .seg button{flex:1}
+@media(max-width:600px){.static-book figure:has(.middle-frame){display:grid;grid-template-columns:1fr}.static-book figure:has(.middle-frame)>div{width:100%}}
+.board-tools:has([data-view=".5"]) .seg button{white-space:nowrap;padding-inline:8px}
+@media(min-width:601px){.static-book figure:has(.middle-frame){display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}}

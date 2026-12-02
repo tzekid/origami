@@ -3,7 +3,7 @@ const fs=require('fs'),path=require('path'), {pathToFileURL}=require('url'), ass
 const hosted=process.argv.includes('--hosted');
 const root=path.resolve(__dirname,'..'),out=process.env.ORIGAMI_OUTPUT||path.join(root,'dist','Origami'),artifact=path.join(out,'Your first folds.html'),url=hosted?((process.env.ORIGAMI_URL||'http://127.0.0.1:8747').replace(/\/$/,'')+'/'):pathToFileURL(artifact).href;
 const axe=process.env.ORIGAMI_AXE||require.resolve('axe-core/axe.min.js');
-const itinerary=[['dog','Puppy face',4],['cup','Paper cup',6],['mark','Corner bookmark',6],['fan','Pleated hand fan',6],['teller','Fortune teller',15]];
+const itinerary=[['dog','Puppy face',4],['cup','Paper cup',6],['mark','Corner bookmark',6],['fan','Pleated hand fan',6],['teller','Fortune teller',15],['house','Flat house',10]];
 async function shot(page,name){await page.screenshot({path:path.join(__dirname,(hosted?'roc-':'')+name+'.png'),animations:'disabled'});}
 async function run(engine,name){
  const browser=await engine.launch(name==='chromium'?{executablePath:'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true}: {headless:true});
@@ -42,6 +42,14 @@ async function run(engine,name){
      await audit(id);await page.getByRole('button',{name:'Play fold',exact:true}).click();
      await page.getByRole('button',{name:'Replay',exact:true}).waitFor();await shot(page,name+'-'+id);
    }
+   if(id==='house'&&(n===8||n===9)){
+     const open=page.getByRole('button',{name:'Open pocket',exact:true});await open.click();
+     assert.equal(await open.getAttribute('aria-pressed'),'true');
+     assert.equal(await page.locator('#play').count(),0);
+     await page.locator('#diagram-caption').getByText(/Angled schematic/).waitFor();
+     await page.getByRole('button',{name:'After',exact:true}).click();
+     await open.click();await page.getByRole('button',{name:'Before',exact:true}).click();
+   }
    if(n===5 && id==='mark'){
      await page.evaluate(()=>window.scrollTo(0,0));
      const inset=await page.locator('.inline-pocket').boundingBox(), nav=await page.locator('.step-nav').boundingBox();
@@ -51,7 +59,7 @@ async function run(engine,name){
   await page.getByRole('button',{name:'Mark complete'}).click();await page.getByText('Lesson complete',{exact:true}).waitFor();
   await page.getByRole('link',{name:'All lessons',exact:true}).click();
  }
- await page.reload();await page.getByText('5 of 5 complete',{exact:true}).waitFor();
+ await page.reload();await page.getByText('6 of 6 complete',{exact:true}).waitFor();
  await page.locator('.course.mark').click();await page.getByRole('link',{name:'Begin folding'}).waitFor();
  await page.setViewportSize({width:1280,height:850});
  await page.goto(url);
@@ -61,6 +69,16 @@ async function run(engine,name){
    await page.getByRole('link',{name:'Check finished model'}).click();await page.getByText('Lesson complete',{exact:true}).waitFor();
    await page.getByRole('link',{name:'All lessons',exact:true}).click();
  }
+
+ // Revisiting a finished model keeps the completion mark and the active fold.
+ await page.locator('.course.cup').click();
+ await page.getByRole('link',{name:'Begin folding'}).click();
+ await page.getByRole('link',{name:'Next step'}).click();
+ await page.getByRole('link',{name:'All lessons'}).click();await page.reload();
+ await page.getByText('6 of 6 complete',{exact:true}).waitFor();
+ const replay=page.getByRole('link',{name:'Resume paper cup',exact:true});
+ assert.equal(await replay.getAttribute('href'),await page.locator('.course.cup').getAttribute('href'));
+ await replay.click();await page.getByText('Step 2 of 6',{exact:true}).waitFor();
  await page.setViewportSize({width:320,height:568});await page.goto(url+(hosted?'lessons/cup/steps/4':'#lesson/cup/4'));await audit('small screen');
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
  await page.emulateMedia({reducedMotion:'reduce'});await page.getByRole('button',{name:'Mid-fold',exact:true}).click();await page.getByText('Mid-fold',{exact:true}).first().waitFor();
@@ -71,6 +89,14 @@ async function run(engine,name){
    const start=await page.locator('#drawing').innerHTML();await page.getByRole('button',{name:'Mid-fold',exact:true}).click();
    const halfway=await page.locator('#drawing').innerHTML();assert.notEqual(halfway,start);
    await page.getByRole('button',{name:'After',exact:true}).click();assert.notEqual(await page.locator('#drawing').innerHTML(),halfway);
+ }
+ for(const n of [8,9]){
+   await page.goto(url+(hosted?'lessons/house/steps/'+n:'#lesson/house/'+n));
+   for(const name of ['Open pocket','After','Before']){
+     const button=page.getByRole('button',{name,exact:true});
+     await button.focus();await page.keyboard.press('Enter');
+     assert.equal(await button.getAttribute('aria-pressed'),'true');
+   }
  }
  if(name==='chromium'){
   await page.setViewportSize({width:1280,height:850});await page.emulateMedia({reducedMotion:'no-preference'});await page.goto(url+(hosted?'lessons/cup/steps/4':'#lesson/cup/4'));await shot(page,'desktop-player');
@@ -101,7 +127,7 @@ async function run(engine,name){
      await plain.getByRole('link',{name:'Check finished model'}).click();
      await plain.getByRole('link',{name:id===itinerary.at(-1)[0]?'Back to lessons':'Next lesson',exact:true}).click();
    }
- }else assert.equal(await plain.locator('.static-book article').count(),37);await nojs.close();
+ }else assert.equal(await plain.locator('.static-book article').count(),47);await nojs.close();
  console.log(name,JSON.stringify({errors,issues}));assert.equal(errors.length,0);assert.equal(issues.length,0);
  }finally{await browser.close();}
 }

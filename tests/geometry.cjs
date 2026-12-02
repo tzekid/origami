@@ -1,6 +1,6 @@
 const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert/strict');
 const dir=path.join(__dirname,'../course'),ctx=vm.createContext({});
-vm.runInContext(['lessons.js','fan.js','teller.js','paper.js'].map(f=>fs.readFileSync(path.join(dir,f),'utf8')).join('\n'),ctx);
+vm.runInContext(['lessons.js','fan.js','teller.js','house.js','paper.js'].map(f=>fs.readFileSync(path.join(dir,f),'utf8')).join('\n'),ctx);
 const {lessons,scenes,foldFaces,diagram}=vm.runInContext('({lessons,scenes,foldFaces,diagram})',ctx);
 const area=poly=>Math.abs(poly.reduce((a,p,i)=>{const q=poly[(i+1)%poly.length];return a+p[0]*q[1]-p[1]*q[0]},0)/2);
 const has=(f,p)=>f.p.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<1e-6);
@@ -33,3 +33,4 @@ for(const [idx,tag] of [[5,'left'],[6,'right']]){
 require('./fan-geometry.cjs');
 require('./teller-geometry.cjs');
 console.log(checks+' crease operations checked, plus opening, area and layer-order checks for the puppy, cup and bookmark.');
+require('./house-geometry.cjs');

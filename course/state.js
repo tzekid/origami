@@ -28,3 +28,22 @@ function pageLink(m){
  const pos=Number(saved.where[m.id]);
  return modelPath(m,Number.isInteger(pos)&&pos>=0&&pos<=m.steps.length+1?pos:0);
 }
+
+// A finished model keeps its completion mark while a learner refolds it.
+// The finish page is one past the last fold; arriving there ends the replay.
+function hasSavedFold(m){
+ const n=Number(saved.where[m.id]);
+ return Number.isInteger(n) && n>=1 && n<=m.steps.length;
+}
+function catalogLink(m){
+ return saved.done.includes(m.id) && !hasSavedFold(m)?modelPath(m,0):pageLink(m);
+}
+function catalogAction(){
+ const remaining=lessons.filter(m=>!saved.done.includes(m.id));
+ const recent=lessons.find(m=>m.id===saved.last);
+ const pending=remaining.find(m=>Number(saved.where[m.id])>0);
+ const resume=recent && (hasSavedFold(recent)||(!saved.done.includes(recent.id)&&Number(saved.where[recent.id])>0))?recent:pending;
+ if(resume)return {href:pageLink(resume),label:'Resume '+resume.title.toLowerCase()};
+ const first=remaining[0]||lessons[0];
+ return {href:modelPath(first,0),label:remaining.length?'Start '+first.title.toLowerCase():'Fold again'};
+}

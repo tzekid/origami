@@ -8,10 +8,11 @@ function drawPhase(value){
    if(caption.textContent!==words)caption.textContent=words;
  }
  const viewLabel=document.querySelector('#view-label');
- const label=phase===0?(current.steps[currentIndex].beforeLabel||(current.steps[currentIndex].open?'Closed cup':'Stripes move')):phase===1?'Result':playing?'In motion':'Mid-fold';
+ const label=phase===0?(current.steps[currentIndex].beforeLabel||(current.steps[currentIndex].open?'Closed cup':'Stripes move')):phase===1?'Result':current.steps[currentIndex].squash?'Open pocket':playing?'In motion':'Mid-fold';
  if(viewLabel.textContent!==label)viewLabel.textContent=label;
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.view)===phase)));
  const play=document.querySelector('#play');
+ if(!play)return;
  const playLabel=motion.matches?'Mid-fold':playing?'Pause':phase===1?'Replay':phase>0?'Continue':'Play fold';
  if(play.textContent!==playLabel)play.innerHTML=icon(motion.matches?'angle':playing?'pause':'play')+'<span>'+playLabel+'</span>';
 }

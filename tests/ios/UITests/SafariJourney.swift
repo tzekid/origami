@@ -21,7 +21,7 @@ final class SafariJourney: XCTestCase {
         tap("Start puppy face"); tap("Begin folding")
         tap("After"); tap("Before"); tap("Play fold"); tap("Pause")
         tap("Next step"); tap("Help with this fold"); tap("All lessons"); tap("Resume puppy face")
-        XCTAssertTrue(web.staticTexts["Step 2 of 4"].exists)
+        XCTAssertTrue(web.staticTexts["Step 2 of 4"].waitForExistence(timeout: 10))
         tap("Next step");tap("Next step");tap("Check finished model");tap("Mark complete")
         tap("Next lesson");tap("Begin folding")
         tap("Next step");tap("Next step");tap("Next step")
@@ -44,7 +44,11 @@ final class SafariJourney: XCTestCase {
         for _ in 1...6 { tap("Next step") }
         tap("After");capture("Turned diamond")
         for _ in 1...8 { tap("Next step") }
-        tap("After");capture("Four finger pockets");tap("Check finished model");tap("Mark complete");tap("Back to lessons")
-        XCTAssertTrue(web.staticTexts["5 of 5 complete"].exists)
+        tap("After");capture("Four finger pockets");tap("Check finished model");tap("Mark complete");tap("Next lesson");tap("Begin folding")
+        for _ in 1...7 { tap("Next step") }
+        tap("Open pocket");capture("Left roof pocket");tap("After");tap("Next step")
+        tap("Open pocket");capture("Right roof pocket");tap("Next step");tap("Check finished model")
+        tap("Mark complete");tap("Back to lessons")
+        XCTAssertTrue(web.staticTexts["6 of 6 complete"].waitForExistence(timeout: 10))
     }
 }
