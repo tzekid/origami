@@ -80,11 +80,21 @@ final class SafariJourney: XCTestCase {
         tap(step)
     }
 
+    func openCatalog() throws {
+        if let target = ProcessInfo.processInfo.environment["ORIGAMI_TEST_URL"] {
+            safari.open(try XCTUnwrap(URL(string: target)))
+        } else {
+            // The documented simulator workflow opens the target in Safari first.
+            safari.activate()
+            let home = safari.webViews.firstMatch.links["Origami"].firstMatch
+            XCTAssertTrue(home.waitForExistence(timeout: 10))
+            home.tap()
+        }
+    }
+
     func testGuidedSpatialFolds() throws {
         continueAfterFailure = false
-        let target = ProcessInfo.processInfo.environment["ORIGAMI_TEST_URL"] ?? "http://localhost:8747/"
-        let catalog = try XCTUnwrap(URL(string: target))
-        safari.open(catalog)
+        try openCatalog()
         let web = safari.webViews.firstMatch
         openCatalogStep("Paper cup", "4. Lower only the front tip")
         XCTAssertTrue(web.staticTexts["Lower only the front tip"].waitForExistence(timeout: 10))
@@ -123,18 +133,39 @@ final class SafariJourney: XCTestCase {
         }
         XCTAssertTrue(web.staticTexts["Step 10 of 10"].waitForExistence(timeout: 10))
     }
+    func beginCurrentLesson() {
+        let web = safari.webViews.firstMatch
+        if !web.links["Begin folding"].waitForExistence(timeout: 2) {
+            if web.links["Revisit the last fold"].exists { tap("Revisit the last fold") }
+            tap("Steps")
+            tap("Prepare your paper")
+        }
+        tap("Begin folding")
+    }
+
+    func confirmCompletion() {
+        let web = safari.webViews.firstMatch
+        if web.buttons["Mark complete"].waitForExistence(timeout: 2) { tap("Mark complete") }
+        XCTAssertTrue(web.staticTexts["Lesson complete"].waitForExistence(timeout: 10))
+    }
+
     func testFoldOnPhone() throws {
         continueAfterFailure = false
-        safari.activate()
+        try openCatalog()
         let web = safari.webViews.firstMatch
         XCTAssertTrue(web.waitForExistence(timeout: 10))
         capture("Phone entry")
-        tap("Start puppy face"); tap("Begin folding")
+        if web.links["Start puppy face"].waitForExistence(timeout: 2) {
+            tap("Start puppy face")
+            beginCurrentLesson()
+        } else {
+            openCatalogStep("Puppy face", "1. Make a downward triangle")
+        }
         tap("After"); tap("Before"); tap("Play fold"); tap("Pause")
         tap("Next step"); tap("Help with this fold"); tap("All lessons"); tap("Resume puppy face")
         XCTAssertTrue(web.staticTexts["Step 2 of 4"].waitForExistence(timeout: 10))
-        tap("Next step");tap("Next step");tap("Check finished model");tap("Mark complete")
-        tap("Next lesson");tap("Begin folding")
+        tap("Next step");tap("Next step");tap("Check finished model");confirmCompletion()
+        tap("Next lesson");beginCurrentLesson()
         tap("Next step");tap("Next step");tap("Next step")
         capture("Phone layer check");tap("Guided 3D");tap("Adjust the fold")
         let slider = web.sliders.firstMatch
@@ -144,22 +175,22 @@ final class SafariJourney: XCTestCase {
         let prior = slider.value as? String
         slider.coordinate(withNormalizedOffset: CGVector(dx: 0.82, dy: 0.5)).tap()
         XCTAssertNotEqual(slider.value as? String, prior)
-        capture("Phone 3D view");tap("Diagram");tap("Next step");tap("Next step");tap("Check finished model");tap("Mark complete")
-        tap("Next lesson");tap("Begin folding")
+        capture("Phone 3D view");tap("Diagram");tap("Next step");tap("Next step");tap("Check finished model");confirmCompletion()
+        tap("Next lesson");beginCurrentLesson()
         tap("Next step");tap("Next step");tap("Next step");tap("Next step")
-        capture("Phone bookmark tuck");tap("Next step");tap("Check finished model");tap("Mark complete")
-        tap("Next lesson");tap("Begin folding")
+        capture("Phone bookmark tuck");tap("Next step");tap("Check finished model");confirmCompletion()
+        tap("Next lesson");beginCurrentLesson()
         for _ in 1...4 { tap("Next step") }
-        tap("After");capture("Fan ridges");tap("Next step");tap("Check finished model");tap("Mark complete")
-        tap("Next lesson");tap("Begin folding")
+        tap("After");capture("Fan ridges");tap("Next step");tap("Check finished model");confirmCompletion()
+        tap("Next lesson");beginCurrentLesson()
         for _ in 1...6 { tap("Next step") }
         tap("After");capture("Turned diamond")
         for _ in 1...8 { tap("Next step") }
-        tap("After");capture("Four finger pockets");tap("Check finished model");tap("Mark complete");tap("Next lesson");tap("Begin folding")
+        tap("After");capture("Four finger pockets");tap("Check finished model");confirmCompletion();tap("Next lesson");beginCurrentLesson()
         for _ in 1...7 { tap("Next step") }
         tap("Open pocket");capture("Left roof pocket");tap("After");tap("Next step")
         tap("Open pocket");capture("Right roof pocket");tap("Next step");tap("Check finished model")
-        tap("Mark complete");tap("Back to lessons")
+        confirmCompletion();tap("Back to lessons")
         XCTAssertTrue(web.staticTexts["6 of 6 complete"].waitForExistence(timeout: 10))
     }
 }
