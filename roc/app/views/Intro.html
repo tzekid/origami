@@ -1,4 +1,4 @@
 {{%
-Ctx : { slug : Str, title : Str, order : Str, intro : Str, skill : Str, count : Str, prep : Str, image : Str, begin : Str }
+Ctx : { total : Str, slug : Str, title : Str, order : Str, intro : Str, skill : Str, count : Str, prep : Str, image : Str, begin : Str }
 %}}
-<main id="content" class="wrap detail {{ slug }}">{{> _All}}<div class="prep-layout"><div class="prep-sample"><div class="table-grid"></div><img src="{{ image }}" alt=""></div><div><p class="kicker">Lesson {{ order }} of 3</p><h1 tabindex="-1">{{ title }}</h1><p class="lede">{{ intro }}</p><div class="prep-meta">{{ count }} steps <span>·</span> {{ skill }}</div><h2>Before you fold</h2><p>{{ prep }}</p><a class="primary" href="{{ begin }}">Begin folding{{> _Forward}}</a> <a class="inline-guide" href="/guide">Paper guide</a></div></div></main>
+<main id="content" class="wrap detail {{ slug }}">{{> _All}}<div class="prep-layout"><div class="prep-sample"><div class="table-grid"></div><img src="{{ image }}" alt=""></div><div><p class="kicker">Lesson {{ order }} of {{ total }}</p><h1 tabindex="-1">{{ title }}</h1><p class="lede">{{ intro }}</p><div class="prep-meta">{{ count }} steps <span>·</span> {{ skill }}</div><h2>Before you fold</h2><p>{{ prep }}</p><a class="primary" href="{{ begin }}">Begin folding{{> _Forward}}</a> <a class="inline-guide" href="/guide">Paper guide</a></div></div></main>

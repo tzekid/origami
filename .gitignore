@@ -9,3 +9,5 @@ node_modules/
 tests/*.png
 *.xcresult/
 .DS_Store
+roc/.sdk.install.lock
+__pycache__/

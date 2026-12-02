@@ -36,7 +36,15 @@ final class SafariJourney: XCTestCase {
         capture("Phone 3D view");tap("Next step");tap("Next step");tap("Check finished model");tap("Mark complete")
         tap("Next lesson");tap("Begin folding")
         tap("Next step");tap("Next step");tap("Next step");tap("Next step")
-        capture("Phone bookmark tuck");tap("Next step");tap("Check finished model");tap("Mark complete");tap("Back to lessons")
-        XCTAssertTrue(web.staticTexts["3 of 3 complete"].exists)
+        capture("Phone bookmark tuck");tap("Next step");tap("Check finished model");tap("Mark complete")
+        tap("Next lesson");tap("Begin folding")
+        for _ in 1...4 { tap("Next step") }
+        tap("After");capture("Fan ridges");tap("Next step");tap("Check finished model");tap("Mark complete")
+        tap("Next lesson");tap("Begin folding")
+        for _ in 1...6 { tap("Next step") }
+        tap("After");capture("Turned diamond")
+        for _ in 1...8 { tap("Next step") }
+        tap("After");capture("Four finger pockets");tap("Check finished model");tap("Mark complete");tap("Back to lessons")
+        XCTAssertTrue(web.staticTexts["5 of 5 complete"].exists)
     }
 }

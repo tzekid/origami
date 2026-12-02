@@ -2,9 +2,9 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const src=__dirname, course=path.resolve(process.env.ORIGAMI_OUTPUT||path.resolve(src,'../dist/Origami'));
 fs.mkdirSync(course,{recursive:true});
 const read=file=>fs.readFileSync(path.join(src,file),'utf8');
-const data=read('lessons.js'),geo=read('paper.js'),views=read('views.js'),ui=[read('state.js'),views,read('controls.js'),read('standalone.js')].join('\n').replace('__COVER__','data:image/webp;base64,'+fs.readFileSync(path.join(src,'cover.webp')).toString('base64'));
+const data=read('lessons.js'),geo=['fan.js','teller.js','paper.js'].map(read).join('\n'),views=read('views.js'),ui=[read('state.js'),views,read('controls.js'),read('standalone.js')].join('\n').replace('__COVER__','data:image/webp;base64,'+fs.readFileSync(path.join(src,'cover.webp')).toString('base64'));
 const env=vm.createContext({});vm.runInContext(data+'\n'+geo,env);
-const {lessons,diagram}=vm.runInContext('({lessons,diagram})',env);
+const {lessons,diagram,diagramCaption}=vm.runInContext('({lessons,diagram,diagramCaption})',env);
 const font='@font-face{font-family:Bricolage;src:url(data:font/woff2;base64,'+fs.readFileSync(path.join(src,'heading-latin.woff2')).toString('base64')+') format("woff2");font-weight:200 800;font-style:normal;font-display:swap}';
 const graphic={
  paper:'<path d="M2 6l12-3 7 4-6 14-4-8-9-7zM2 6l12 3 7-2M14 9l-3 4 4 8"/>',
@@ -21,40 +21,42 @@ const pocket=vm.runInContext(cutaway+';pocketDiagram()',env);
 function step(m,s,i){
  const f=diagram(m,i,0,{arrows:true}),r=diagram(m,i,1);
  const example=s.inspect?'<aside><div>'+diagram(m,i,.46,{inspect:'side'})+'</div><span>Side view. The front flap lifts away while the rear tip stays still.</span></aside>':s.tuck?'<aside><div>'+pocket+'</div><span>Side view. The dashed tip goes into the pocket.</span></aside>':'';
- return '<article><h3>'+ (i+1)+'. '+s.name+'</h3><figure><div>'+f+'<small>'+(s.open?'Closed cup':s.behind?'Fold behind':s.tuck?'Tuck inside':'Fold path')+'</small></div><div>'+r+'<small>After</small></div></figure><p>'+s.action+'</p><p><b>Check.</b> '+s.check+'</p><p><b>If you get stuck.</b> '+s.fix+'</p>'+example+'</article>';
+ return '<article><h3>'+ (i+1)+'. '+s.name+'</h3><figure><div>'+f+'<small>'+(s.beforeLabel||(s.open?'Closed cup':s.behind?'Fold behind':s.tuck?'Tuck inside':'Fold path'))+'</small>'+(s.captions?'<p class="diagram-caption">'+diagramCaption(s,0)+'</p>':'')+'</div><div>'+r+'<small>After</small>'+(s.captions?'<p class="diagram-caption">'+diagramCaption(s,1)+'</p>':'')+'</div></figure><p>'+s.action+'</p><p><b>Check.</b> '+s.check+'</p><p><b>If you get stuck.</b> '+s.fix+'</p>'+example+'</article>';
 }
-const staticBook='<main class="static-book" id="content"><h1>Your first folds</h1><p>Work at your own pace. Keep the paper aligned with the drawing. Move the solid dot to the open dot and bend along the dashed line. Check each result before you continue.</p>'+lessons.map(m=>'<section><h2>'+m.title+'</h2><p>'+m.prep+'</p>'+m.steps.map((s,i)=>step(m,s,i)).join('')+'<p><b>Try it.</b> '+m.proof+'</p></section>').join('')+'</main>';
+const staticBook='<main class="static-book" id="content"><h1>Your first folds</h1><p>Work at your own pace. Keep the paper aligned with the drawing. When the picture has two dots, move the solid dot to the open one. A broken travel arrow takes the flap behind the model. Check each result before you continue.</p>'+lessons.map(m=>'<section><h2>'+m.title+'</h2><p>'+m.prep+'</p>'+m.steps.map((s,i)=>step(m,s,i)).join('')+'<p><b>Try it.</b> '+m.proof+'</p></section>').join('')+'</main>';
 const header='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#faf9f5"><title>Your first folds | Origami</title>';
 const credits='<!-- Original course text, geometry and diagrams. Bricolage Grotesque licence follows.\n'+read('font-license.txt').replaceAll('--','—')+'\n-->';
 const standalone=header+'<style>'+font+read('layout.css')+'</style></head><body>'+credits+sprites+'<a href="#content" class="skip">Skip to lesson content</a><div id="app"></div><noscript>'+staticBook+'</noscript><script>'+data+'\n'+geo+'\n'+ui+'</script></body></html>';
 fs.writeFileSync(path.join(course,'Your first folds.html'),standalone);
 const pages=[];
-const cover='<section class="cover"><div class="series">Origami · Beginner course</div><h1>Your first folds</h1><p>Three models to make with real paper.</p><div class="cover-art">'+lessons.map(m=>diagram(m,m.steps.length-1,1,{hero:true})).join('')+'</div><h2>Set up your table</h2><p>Start each lesson with one square, about 15 cm across. Plain paper works. With two-sided paper start white side up. Keep the far edge of the drawing facing away from you.</p><h2>Read the drawings</h2><p>The starting dot is solid. Move it to the open dot. The dashed line shows where to crease. The striped part moves. Each fold has a result picture and a physical check.</p><h2>Choose a lesson</h2>'+lessons.map((m,i)=>'<p><a href="#print-'+m.id+'">'+(i+1)+'. '+m.title+'</a> · '+m.skill+'</p>').join('')+'</section>';
+const cover='<section class="cover"><div class="series">Origami · Beginner course</div><h1>Your first folds</h1><p>Make each model with one square of paper.</p><div class="cover-art">'+lessons.map(m=>diagram(m,m.steps.length-1,1,{hero:true})).join('')+'</div><h2>Set up your table</h2><p>Start each lesson with one square, about 15 cm across. Plain paper works. With two-sided paper start white side up. Keep the far edge of the drawing facing away from you.</p><h2>Read the drawings</h2><p>The starting dot is solid. Move it to the open dot. Short dashes mark a fold toward you. Long dashes with two dots mark a fold behind. A broken travel arrow takes the flap behind the model. Stripes identify moving paper. Each fold has a result picture and a physical check.</p><h2>Choose a lesson</h2>'+lessons.map((m,i)=>'<p><a href="#print-'+m.id+'">'+(i+1)+'. '+m.title+'</a> · '+m.skill+'</p>').join('')+'</section>';
 pages.push(cover);
 for(const [idx,m] of lessons.entries()){
  for(let i=0;i<m.steps.length;i+=2){
-   pages.push('<section class="sheet" '+(i===0?'id="print-'+m.id+'"':'')+'><div class="series">Lesson '+(idx+1)+' of 3 · '+m.skill+'</div><h2>'+m.title+'</h2>'+(i===0?'<p class="prep">'+m.prep+'</p>':'')+m.steps.slice(i,i+2).map((s,j)=>step(m,s,i+j)).join('')+(i+2>=m.steps.length?'<footer><b>Try it.</b> '+m.proof+'</footer>':'')+'</section>');
+   pages.push('<section class="sheet" '+(i===0?'id="print-'+m.id+'"':'')+'><div class="series">Lesson '+(idx+1)+' of '+lessons.length+' · '+m.skill+'</div><h2>'+m.title+'</h2>'+(i===0?'<p class="prep">'+m.prep+'</p>':'')+m.steps.slice(i,i+2).map((s,j)=>step(m,s,i+j)).join('')+(i+2>=m.steps.length?'<footer><b>Try it.</b> '+m.proof+'</footer>':'')+'</section>');
  }
 }
-const printStyle='@page{size:A4;margin:14mm 16mm}*{box-sizing:border-box}body{margin:0;color:#243839;font:12pt/1.35 Arial,sans-serif}.cover,.sheet{break-after:page}.sheet:last-child{break-after:auto}h1,h2,h3{font-family:Bricolage,Arial,sans-serif;line-height:1.02}h1{font-size:47pt;margin:23pt 0 10pt}h2{font-size:24pt;margin:6pt 0}h3{font-size:16pt;margin:5pt 0}p{margin:4pt 0}.prep{margin-bottom:9pt}.series,small{font-weight:bold;color:#42665a}.cover-art{display:flex;background:#e8ede6;margin:20pt 0;padding:30pt 0}.cover-art svg{width:33%}.cover h2{font-size:18pt;margin-top:18pt}.sheet article{border-top:1px solid #adbbb3;margin-top:9pt;padding-top:7pt;break-inside:avoid}figure{margin:7pt 0;display:flex;background:#eff1eb;padding:3pt;border-radius:6pt}figure>div{width:50%;text-align:center}figure svg{display:block;width:100%;height:108pt}small{font-size:8pt}aside{display:flex;align-items:center;gap:9pt;margin:3pt 0}aside div{width:98pt}aside svg{width:98pt;height:40pt}aside span{font-size:9pt}footer{border-left:3pt solid #3f6659;padding:6pt 10pt;background:#e8eee8;margin-top:8pt}a{color:#1c514b}';
+const printStyle='@page{size:A4;margin:14mm 16mm}*{box-sizing:border-box}body{margin:0;color:#243839;font:12pt/1.35 Arial,sans-serif}.cover,.sheet{break-after:page}.sheet:last-child{break-after:auto}h1,h2,h3{font-family:Bricolage,Arial,sans-serif;line-height:1.02}h1{font-size:47pt;margin:23pt 0 10pt}h2{font-size:24pt;margin:6pt 0}h3{font-size:16pt;margin:5pt 0}p{margin:4pt 0}.prep{margin-bottom:9pt}.series,small{font-weight:bold;color:#42665a}.cover-art{display:flex;background:#e8ede6;margin:20pt 0;padding:30pt 0}.cover-art svg{flex:1;min-width:0}.cover h2{font-size:18pt;margin-top:18pt}.sheet article{border-top:1px solid #adbbb3;margin-top:9pt;padding-top:7pt;break-inside:avoid}figure{margin:7pt 0;display:flex;background:#eff1eb;padding:3pt;border-radius:6pt}figure>div{width:50%;text-align:center}figure svg{display:block;width:100%;height:108pt}small{font-size:8pt}.diagram-caption{font:10pt/1.2 Arial,sans-serif;padding:0 4pt}aside{display:flex;align-items:center;gap:9pt;margin:3pt 0}aside div{width:98pt}aside svg{width:98pt;height:40pt}aside span{font-size:9pt}footer{border-left:3pt solid #3f6659;padding:6pt 10pt;background:#e8eee8;margin-top:8pt}a{color:#1c514b}';
 const printFile=process.env.ORIGAMI_PRINT_HTML||path.resolve(src,'../build/booklet.html');
 fs.mkdirSync(path.dirname(printFile),{recursive:true});
 fs.writeFileSync(printFile,header+'<style>'+font+printStyle+'</style></head><body>'+pages.join('')+'</body></html>');
 // Build the published course records and assets used by the Roc handlers.
 const appDir=process.env.ORIGAMI_ROC_APP||path.resolve(src,'../roc/app'),pub=path.join(course,'support/public');
 fs.mkdirSync(pub,{recursive:true});
+fs.writeFileSync(path.join(pub,'first-folds.html'),standalone);
 fs.writeFileSync(path.join(pub,'studio.css'),"@font-face{font-family:Bricolage;src:url('/assets/heading-latin.woff2') format('woff2');font-weight:200 800;font-display:swap}"+read('layout.css'));
 fs.copyFileSync(path.join(src,'cover.webp'),path.join(pub,'cover.webp'));
 fs.copyFileSync(path.join(src,'heading-latin.woff2'),path.join(pub,'heading-latin.woff2'));
-const motionFields=['from','to','first','only','behind','tag','tuck','open','inspect'];
+const motionFields=['from','to','first','only','behind','tag','tuck','open','inspect','beforeLabel','flip','pockets','reopen','captions'];
 const motionModels=lessons.map(({id,title,color,light,steps})=>({id,title,color,light,steps:steps.map(step=>Object.fromEntries(motionFields.filter(k=>k in step).map(k=>[k,step[k]])))}));
-const coordinates=data.slice(0,data.indexOf('const lessons ='));
+const coordinates=data.slice(0,data.indexOf('const lessons ='))+'\n'+data.slice(data.indexOf('function diagramCaption('));
 const interactive=[coordinates,'const lessons='+JSON.stringify(motionModels)+';',geo,read('state.js'),read('controls.js'),read('hosted.js')].join('\n');
 fs.writeFileSync(path.join(pub,'player.js'),interactive);
 fs.writeFileSync(path.join(appDir,'chrome.html'),sprites+'<a href="#content" class="skip">Skip to lesson content</a>');
 vm.runInContext("const hosted=true;const saved={where:{},done:[],last:''};"+read('state.js').slice(read('state.js').indexOf('const icon='))+views,env);
 const guide=vm.runInContext('guide()',env).split('</header>')[1].replace('<main class="guide','<main id="content" class="guide').replaceAll('href="#home"','href="/"');
-fs.writeFileSync(path.join(appDir,'guide.html'),guide);
+const downloads='<section class="offline-links"><h2>Fold offline</h2><p><a href="/assets/booklet.pdf" download="Fold-along booklet.pdf">Save the illustrated booklet (PDF)</a></p><p><a href="/assets/first-folds.html" download="Your first folds.html">Save the interactive desktop course (HTML)</a></p></section>';
+fs.writeFileSync(path.join(appDir,'guide.html'),guide.replace('</main>',downloads+'</main>'));
 const cr=JSON.stringify;
 function rocVal(v){
  if(typeof v==='string')return cr(v).replaceAll('${','\\${');
@@ -77,8 +79,8 @@ const records=lessons.map((m,idx)=>{
      aids=aids.replace('<div class="depth-stage" id="depth-drawing"></div>','<div class="depth-stage" id="depth-drawing">'+diagram(m,i,.45,{inspect:'side'})+'</div>');
    }
    if(s.tuck)aids=screen.match(/<div class="inline-pocket">[\s\S]*?<\/div>/)[0];
-   return {number:i+1,name:s.name,action:s.action,check:s.check,recovery:s.fix,before:'/assets/'+stem+'-before.svg',after:'/assets/'+stem+'-after.svg',board_label:s.open?'Closed cup':'Stripes move',direction:s.behind?'Fold behind':s.tuck?'Tuck inside':'',aids};
+   return {number:i+1,name:s.name,action:s.action,check:s.check,recovery:s.fix,before:'/assets/'+stem+'-before.svg',after:'/assets/'+stem+'-after.svg',before_caption:diagramCaption(s,0),after_caption:diagramCaption(s,1),board_label:s.beforeLabel||(s.open?'Closed cup':'Stripes move'),direction:s.behind?'Fold behind':s.tuck?'Tuck inside':'',aids};
  })};
 });
-const types='Course :: [].{\n\nFold : { number : U64, name : Str, action : Str, check : Str, recovery : Str, before : Str, after : Str, board_label : Str, direction : Str, aids : Str }\nModel : { next_slug : Str, slug : Str, title : Str, order : Str, intro : Str, skill : Str, prep : Str, goal : Str, proof : Str, steps : List(Fold) }\n\nmodels : List(Model)\nmodels = ';
+const types='Course :: [].{\n\nFold : { number : U64, name : Str, action : Str, check : Str, recovery : Str, before : Str, after : Str, before_caption : Str, after_caption : Str, board_label : Str, direction : Str, aids : Str }\nModel : { next_slug : Str, slug : Str, title : Str, order : Str, intro : Str, skill : Str, prep : Str, goal : Str, proof : Str, steps : List(Fold) }\n\nmodels : List(Model)\nmodels = ';
 fs.writeFileSync(path.join(appDir,'Course.roc'),types+rocVal(records)+'\n}\n');

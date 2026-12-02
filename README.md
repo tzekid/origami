@@ -4,7 +4,7 @@ Learn origami with real paper. Open the [live course](https://origami.plosca.ru/
 
 ## Structure
 
-- `course/lessons.js` owns the original text, step order, layer selection, and geometric destinations. `paper.js` constructs the diagrams and creases. The same authored course feeds the Roc server, offline player and booklet.
+- `course/lessons.js` owns the original text, step order, layer selection, and geometric destinations. `paper.js` constructs the diagrams and creases. `fan.js` models the pleated stack and end-on zigzag. `teller.js` uses the shared fold geometry for the flat steps and models four hinged finger pockets for the opening. The same authored course feeds the Roc server, offline player and booklet.
 - `roc/app/main.roc`, `routes.json` and `views/` implement the server-rendered catalog, paper guide, preparations, numbered steps and finish checks. The build creates `Course.roc` plus the native render modules.
 - `course/controls.js` handles browser playback, pause, stills and 3D inspection. `state.js` keeps progress on the device. `hosted.js` enhances the real pages. `views.js` and `standalone.js` support file-only use.
 - `packaging/` contains the private Wi-Fi launcher and offline QR encoder.
@@ -42,4 +42,20 @@ For native touch tests, use `xcodegen generate --spec tests/ios/project.yml` and
 
 The lesson instructions, fold coordinates and diagrams are original. Traditional fold references include [Kids Web Japan](https://web-japan.org/kidsweb/virtual/origami/exploring02b.html), [The Japan Society](https://www.japansociety.org.uk/rsn/lessons/resources/RSN-Resources-OrigamiCup.pdf), [Richland Library](https://www.richlandlibrary.com/blog/2021-04-26/origami-corner-bookmarks), and [Robert J. Lang on diagram conventions](https://langorigami.com/article/origami-diagramming-conventions/).
 
+The [Asian Art Museum’s paper fan activity](https://education.asianart.org/resources/decorate-and-fold-a-paper-fan/) illustrates alternating pleats and a pinched grip. Our square-paper version marks eight panels by repeated halving and holds the grip by hand. The fortune teller’s two rounds of corner folds and four-finger grip were checked against the [Origami Resource Center’s sequence](https://origami-resource-center.com/fortune-teller/) and [Petersfield Museum and Art Gallery’s illustrated instructions](https://www.petersfieldmuseum.co.uk/sites/default/files/Downloads/MCM%20Engagement%20Fortunte%20Teller%20%281%29.pdf#page=2). The pinched fan and finger-pocket opening diagrams are schematic. Neither reference provides evidence of beginner testing for this course.
+
 The opening image is a generated illustration of hands pressing a diagonal crease. Lesson diagrams come from the geometric model. The bundled Bricolage Grotesque Latin font is from Google Fonts and carries the SIL Open Font License in `course/font-license.txt`. Project Nayuki's QR encoder carries its MIT notice in `packaging/qrcodegen.py`. The release SDK supplies the framework and dependency notices copied by the build. Those notices apply to their respective components.
+
+## Build the public Linux edition
+
+With the same compiler and development dependencies, use the baseline x86-64 musl SDK from the pinned release. The script runs on Apple Silicon or Linux with a target-capable Roc compiler and Zig. The resulting server runs on x86-64 Linux. It reads no credentials and performs no deployment.
+
+```sh
+./build-linux.sh /path/to/roc-web-framework /path/to/roc-web-sdk-0.1.0-x64v1musl.tar.gz
+```
+
+Copy `dist/linux` to the server together with its notices. Inside that directory start the application with the following command and put the HTTPS frontend in front of this loopback address. Only the files under `public` are learner downloads. Pass `--public-url` at build time to change the QR destination for another installation.
+
+```sh
+ROC_WEB_ADDRESS=127.0.0.1 ROC_WEB_PORT=8747 ROC_WEB_PUBLIC=public ./origami-server
+```

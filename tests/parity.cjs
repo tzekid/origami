@@ -1,7 +1,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert/strict');
 const {chromium}=require(process.env.ORIGAMI_PLAYWRIGHT||'playwright');
 const root=path.resolve(__dirname,'..'),dir=process.env.ORIGAMI_SOURCE||path.join(root,'course'),url=process.env.ORIGAMI_URL||'http://127.0.0.1:8747';
-const ctx=vm.createContext({});vm.runInContext(['lessons.js','paper.js'].map(f=>fs.readFileSync(path.join(dir,f),'utf8')).join('\n'),ctx);
+const ctx=vm.createContext({});vm.runInContext(['lessons.js','fan.js','teller.js','paper.js'].map(f=>fs.readFileSync(path.join(dir,f),'utf8')).join('\n'),ctx);
 const {lessons,diagram}=vm.runInContext('({lessons,diagram})',ctx);
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.ORIGAMI_CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
@@ -37,6 +37,6 @@ const {lessons,diagram}=vm.runInContext('({lessons,diagram})',ctx);
  await pg.goBack();assert.equal(await pg.locator('h1').innerText(),'Meet the other end');
  const blocked=await b.newContext();await blocked.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Disabled','SecurityError')}}));
  const privatePage=await blocked.newPage();await privatePage.goto(url+'/lessons/cup/steps/3');await privatePage.getByRole('link',{name:'Next step'}).click();assert.equal(await privatePage.locator('h1').innerText(),'Lower only the front tip');
- console.log('Passed: 16 native pre-JS pages, 32 matching SVGs, three completion proofs, 404/405, QR and booklet endpoints, keyboard focus, 3D keyboard cues, browser Back and unavailable storage.');
+ console.log('Passed: 37 native pre-JS pages, 74 matching SVGs, five completion proofs, 404/405, QR and booklet endpoints, keyboard focus, 3D keyboard cues, browser Back and unavailable storage.');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

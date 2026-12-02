@@ -1,11 +1,11 @@
 const fs=require('fs'),vm=require('vm'),path=require('path'),assert=require('assert/strict');
 const dir=path.join(__dirname,'../course'),ctx=vm.createContext({});
-vm.runInContext(['lessons.js','paper.js'].map(f=>fs.readFileSync(path.join(dir,f),'utf8')).join('\n'),ctx);
+vm.runInContext(['lessons.js','fan.js','teller.js','paper.js'].map(f=>fs.readFileSync(path.join(dir,f),'utf8')).join('\n'),ctx);
 const {lessons,scenes,foldFaces,diagram}=vm.runInContext('({lessons,scenes,foldFaces,diagram})',ctx);
 const area=poly=>Math.abs(poly.reduce((a,p,i)=>{const q=poly[(i+1)%poly.length];return a+p[0]*q[1]-p[1]*q[0]},0)/2);
 const has=(f,p)=>f.p.some(q=>Math.hypot(p[0]-q[0],p[1]-q[1])<1e-6);
 let checks=0;
-for(const m of lessons){
+for(const m of lessons.filter(m=>scenes[m.id])){
  const all=scenes[m.id];assert.equal(all.length,m.steps.length+1);
  for(const [i,s] of m.steps.entries()){
   assert.ok(Math.abs(all[i+1].reduce((acc,f)=>acc+area(f.p),0)-2)<1e-7,'Material area at '+m.id+i);
@@ -30,4 +30,6 @@ for(const [idx,tag] of [[5,'left'],[6,'right']]){
  const after=scenes.mark[idx], lip=after.findIndex(f=>f.tags.includes('pocket'));
  assert.ok(after.slice(0,lip).some(f=>f.tags.includes(tag)&&has(f,[0,0])),'Inserted tip under pocket lip');
 }
-console.log(checks+' crease operations checked, plus opening, area and layer-order checks across all 16 steps.');
+require('./fan-geometry.cjs');
+require('./teller-geometry.cjs');
+console.log(checks+' crease operations checked, plus opening, area and layer-order checks for the puppy, cup and bookmark.');

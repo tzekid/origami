@@ -2,8 +2,13 @@ function drawPhase(value){
  phase=Math.max(0,Math.min(1,value));
  const draw=document.querySelector('#drawing');if(!draw)return;
  draw.innerHTML=diagram(current,currentIndex,phase,{arrows:phase===0});
+ const caption=document.querySelector('#diagram-caption');
+ if(caption){
+   const words=diagramCaption(current.steps[currentIndex],phase);
+   if(caption.textContent!==words)caption.textContent=words;
+ }
  const viewLabel=document.querySelector('#view-label');
- const label=phase===0?(current.steps[currentIndex].open?'Closed cup':'Stripes move'):phase===1?'Result':playing?'In motion':'Mid-fold';
+ const label=phase===0?(current.steps[currentIndex].beforeLabel||(current.steps[currentIndex].open?'Closed cup':'Stripes move')):phase===1?'Result':playing?'In motion':'Mid-fold';
  if(viewLabel.textContent!==label)viewLabel.textContent=label;
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.view)===phase)));
  const play=document.querySelector('#play');
@@ -43,7 +48,9 @@ document.addEventListener('input',e=>{if(e.target.id==='fold-depth')renderDepth(
 window.addEventListener('pagehide',stop);
 document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();drawPhase(phase);}});
 
-document.addEventListener('change',e=>{if(e.target.id==='camera')renderDepth();});
+document.addEventListener('change',e=>{if(e.target.id!=='camera')return;
+ renderDepth();
+ document.querySelector('#camera-status').textContent=e.target.value==='side'?'Side view. The rear tip stays upright.':'Angled view. The front tip moves independently.';});
 document.addEventListener('toggle',e=>{
  const panel=e.target;
  if(!panel.matches?.('details.help[open]'))return;
@@ -53,3 +60,9 @@ document.addEventListener('toggle',e=>{
  const offset=Math.min(box.bottom-clearance,box.top-10);
  if(offset>0)window.scrollBy({top:offset,behavior:'instant'});
 },true);
+
+document.addEventListener('keydown',event=>{
+ if(event.key!=='Escape')return;
+ const menu=document.querySelector('.step-menu[open]');
+ if(menu){menu.open=false;menu.querySelector('summary').focus();event.preventDefault();}
+});

@@ -32,14 +32,14 @@ catalog = |models| {
   href:Routes.lesson_path(m), image:"/assets/${m.slug}.svg",
  })
  match models.first() {
-  Ok(first) => page("Your first folds",Catalog.render({ first_link:Routes.lesson_path(first),first_title:first.title,models:rows }),"home","",0)
+  Ok(first) => page("Your first folds",Catalog.render({ first_link:Routes.lesson_path(first),first_title:first.title,models:rows,total:models.len().to_str() }),"home","",0)
   Err(_) => missing
  }
 }
 
-intro : Course.Model -> Web.Response
-intro = |m| page(m.title, Intro.render({
- slug:m.slug, title:m.title, order:m.order, intro:m.intro, skill:m.skill,
+intro : Course.Model, U64 -> Web.Response
+intro = |m,total| page(m.title, Intro.render({
+ slug:m.slug, title:m.title, order:m.order,total:total.to_str(), intro:m.intro, skill:m.skill,
  count:m.steps.len().to_str(), prep:m.prep, image:"/assets/${m.slug}.svg",
  begin:Routes.step_path({slug:m.slug,number:1}),
 }),"prep",m.slug,0)
@@ -58,7 +58,7 @@ show_step = |m,n| {
    body=Step.render({
     slug:m.slug, title:m.title,num:n.to_str(),count:m.steps.len().to_str(),name:s.name,action:s.action,check:s.check,
     recovery:s.recovery,before:s.before,after:s.after,board_label:s.board_label,direction:s.direction,
-    has_direction:!s.direction.is_empty(),finish_label:"After",
+    has_direction:!s.direction.is_empty(),has_caption:!s.before_caption.is_empty(),before_caption:s.before_caption,after_caption:s.after_caption,finish_label:"After",
     previous:if n==1 {Routes.lesson_path(m)} else {Routes.step_path({slug:m.slug,number:n-1})},
     next:if last {Routes.finish_path(m)} else {Routes.step_path({slug:m.slug,number:n+1})},
     next_title:if last {"Check finished model"} else {"Next step"},items,prepare:Routes.lesson_path(m),tuck:s.direction=="Tuck inside",aids:Html.raw(s.aids),
@@ -85,7 +85,7 @@ respond! = |request,models| Ok(match Routes.match_request(request.method,request
  Matched(Home) => catalog(models)
  Matched(Guide) => page("Paper guide",Html.raw(guide),"guide","",0)
  Matched(Connect) => Web.reply(302,[{name:"location",value:"/assets/connect.html"}],[])
- Matched(Lesson({slug})) => match models.find_first(|m| m.slug==slug) { Ok(m)=>intro(m) Err(_)=>missing }
+ Matched(Lesson({slug})) => match models.find_first(|m| m.slug==slug) { Ok(m)=>intro(m,models.len()) Err(_)=>missing }
  Matched(Step({slug,number})) => match models.find_first(|m| m.slug==slug) { Ok(m)=>show_step(m,number) Err(_)=>missing }
  Matched(Finish({slug})) => match models.find_first(|m| m.slug==slug) { Ok(m)=>finish(m) Err(_)=>missing }
  NotFound => missing
