@@ -61,8 +61,9 @@ final class SafariJourney: XCTestCase {
     func checkStudyButtons(_ labels: [String], file: StaticString = #filePath, line: UInt = #line) {
         let web = safari.webViews.firstMatch
         for label in labels {
-            let item = web.buttons.matching(NSPredicate(format: "label == %@", label)).firstMatch
-            XCTAssertTrue(item.waitForExistence(timeout: 5), label, file: file, line: line)
+            // Safari can expose an aria-pressed button as a native toggle.
+            let item = web.descendants(matching: .any).matching(NSPredicate(format: "label == %@", label)).firstMatch
+            XCTAssertTrue(item.waitForExistence(timeout: 5), "\(label). \(web.debugDescription)", file: file, line: line)
             XCTAssertGreaterThanOrEqual(item.frame.width, 43.9, label, file: file, line: line)
             XCTAssertGreaterThanOrEqual(item.frame.height, 43.9, label, file: file, line: line)
         }
@@ -79,10 +80,11 @@ final class SafariJourney: XCTestCase {
         tap(step)
     }
 
-    // Open the course catalog on the target origin in Simulator Safari first.
     func testGuidedSpatialFolds() throws {
         continueAfterFailure = false
-        safari.activate()
+        let target = ProcessInfo.processInfo.environment["ORIGAMI_TEST_URL"] ?? "http://localhost:8747/"
+        let catalog = try XCTUnwrap(URL(string: target))
+        safari.open(catalog)
         let web = safari.webViews.firstMatch
         openCatalogStep("Paper cup", "4. Lower only the front tip")
         XCTAssertTrue(web.staticTexts["Lower only the front tip"].waitForExistence(timeout: 10))

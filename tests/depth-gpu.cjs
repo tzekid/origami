@@ -95,7 +95,7 @@ function runDiagnostic({frames,rankBias}){
  const frames=productionFrames();assert(frames.length>0);
  const report={};
  for(const [name,engine,opts] of [
-  ['chromium',chromium,process.env.ORIGAMI_CHROME?{executablePath:process.env.ORIGAMI_CHROME}:{}],
+  ['chromium',chromium,process.env.ORIGAMI_CHROME?{executablePath:process.env.ORIGAMI_CHROME}:{channel:'chrome'}],
   ['webkit',webkit,{}]
  ]){
   const browser=await engine.launch(opts);

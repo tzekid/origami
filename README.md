@@ -43,7 +43,7 @@ swift tests/readqr.swift tests/qr.png http://127.0.0.1:8747/
 
 The tests exercise first entry, all models, playback, recovery, completing, refresh and resume, small and reduced-motion layouts, keyboard, storage denial, the unenhanced native HTML and comparison of the server SVGs with the generated geometry. The hosted and standalone suites run in Chrome and WebKit.
 
-For native touch tests, use `xcodegen generate --spec tests/ios/project.yml` and boot a dedicated iPhone Simulator. Open `http://localhost:8747/` in its Safari with a fresh website storage origin. Run the FoldAcceptance scheme on that simulator with parallel testing disabled. The test changes progress in that simulator. No learner identity or device setup is needed for the published course.
+For native touch tests, use `xcodegen generate --spec tests/ios/project.yml` and boot a dedicated iPhone Simulator. Open `http://localhost:8747/` in its Safari with a fresh website storage origin. Run the FoldAcceptance scheme on that simulator with parallel testing disabled. For the focused `testGuidedSpatialFolds` journey, set `TEST_RUNNER_ORIGAMI_TEST_URL` in the xcodebuild environment to open another catalog directly. The test changes progress in that simulator. No learner identity or device setup is needed for the published course.
 
 
 ## Teaching references and assets
