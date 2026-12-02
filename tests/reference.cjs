@@ -11,11 +11,17 @@ const examples=[
  ['The whole side of the house opened','house',8,'Open the left roof pocket']
 ];
 const href=(hosted,id,n)=>hosted?native+'/lessons/'+id+'/steps/'+n:file+'#lesson/'+id+'/'+n;
-const progress=p=>p.evaluate(()=>JSON.parse(localStorage.getItem('paper-folds.v1')));
+async function progress(page){
+ // Roc renders the heading before the deferred player records the new step.
+ await page.waitForLoadState('load');
+ return page.evaluate(()=>JSON.parse(localStorage.getItem('paper-folds.v1')));
+}
 const gallery=p=>p.locator('.guide-jumps');
 async function namedLinks(p,selector){
- const links=p.locator(selector),count=await links.count();
- assert(count>0);
+ const links=p.locator(selector);
+ await links.first().waitFor({state:'attached'});
+ await p.waitForLoadState('load');
+ await p.evaluate(()=>document.fonts.ready);
  for(const link of await links.all()){
   const data=await link.evaluate(a=>({
    label:a.getAttribute('aria-label'), href:a.getAttribute('href'),
@@ -24,7 +30,7 @@ async function namedLinks(p,selector){
    height:a.getBoundingClientRect().height, width:a.getBoundingClientRect().width
   }));
   assert(data.href&&data.label&&data.hidden&&data.textNodes===0);
-  assert(data.height>=44&&data.width>=44);
+  assert(data.height>=44&&data.width>=44,data.label+' measures '+data.width+' × '+data.height);
   assert(await p.getByRole('link',{name:data.label,exact:true}).count()>0);
  }
 }

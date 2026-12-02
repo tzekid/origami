@@ -128,9 +128,16 @@ async function run(engine,name){
    for(const [id,title,count] of itinerary){
      assert.equal(await plain.locator('h1').innerText(),title);
      await plain.getByRole('link',{name:'Begin folding'}).click();
-     await plain.locator('.still-after img').waitFor({state:'visible'});
-     await plain.waitForFunction(()=>{const img=document.querySelector('.still-after img');return img && img.complete && img.naturalWidth>0;});
-     for(let n=1;n<count;n++)await plain.getByRole('link',{name:'Next step',exact:true}).click();
+     for(let n=1;n<=count;n++){
+       await plain.getByText('Step '+n+' of '+count,{exact:true}).waitFor();
+       const pictures=plain.locator('.drawing img,.still-after img');
+       const visibleFrames=await pictures.evaluateAll(async images=>{
+         await Promise.all(images.map(image=>image.decode()));
+         return images.filter(image=>image.complete && image.naturalWidth>0).length;
+       });
+       assert(visibleFrames>=2,title+' step '+n+' needs a readable start and result');
+       if(n<count)await plain.getByRole('link',{name:'Next step',exact:true}).click();
+     }
      await plain.getByRole('link',{name:'Check finished model'}).click();
      await plain.getByRole('link',{name:id===itinerary.at(-1)[0]?'Back to lessons':'Next lesson',exact:true}).click();
    }
