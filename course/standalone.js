@@ -1,4 +1,41 @@
+let printTrigger;
+function clearPrintLesson(){
+ const screenStyle=document.querySelector('head style[data-course-print]');
+ if(screenStyle){screenStyle.media='';delete screenStyle.dataset.coursePrint;}
+ document.getElementById('print-lesson-pages')?.remove();
+ document.getElementById('print-lesson-style')?.remove();
+ if(printTrigger?.isConnected)printTrigger.focus({preventScroll:true});
+ printTrigger=null;
+}
+function preparePrintLesson(){
+ if(!current||document.getElementById('print-lesson-pages'))return;
+ const pages=document.createElement('main');
+ pages.id='print-lesson-pages';
+ pages.hidden=true;
+ pages.innerHTML=renderLessonPacket(current);
+ const style=document.createElement('style');
+ style.id='print-lesson-style';
+ style.media='print';
+ const screenStyle=document.querySelector('head style');
+ const fontFace=screenStyle.sheet.cssRules[0].cssText;
+ screenStyle.dataset.coursePrint='';
+ screenStyle.media='screen';
+ style.textContent=fontFace+lessonPacketStyle+' body > :not(#print-lesson-pages){display:none!important} #print-lesson-pages{display:block!important}';
+ document.head.append(style);
+ document.body.append(pages);
+}
+window.addEventListener('beforeprint',preparePrintLesson);
+window.addEventListener('afterprint',clearPrintLesson);
+document.addEventListener('click',event=>{
+ const button=event.target.closest('[data-print-lesson]');
+ if(!button)return;
+ printTrigger=button;
+ preparePrintLesson();
+ window.print();
+});
+
 function renderRoute({focus=true}={}){
+ clearPrintLesson();
  stop();const hash=location.hash.slice(1),[part,id,n]=hash.split('/');
  const bits=hash.split('/'),isRef=part==='example'&&['fixes','moves'].includes(id);
  const m=lessons.find(x=>x.id===(isRef?n:id));current=null;currentIndex=-1;phase=0;

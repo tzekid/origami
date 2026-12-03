@@ -16,6 +16,8 @@ The seventh lesson is a traditional kite-base swan. It introduces matching an en
 - `course/controls.js` handles diagram playback, pause and still selection. `state.js` keeps progress on the device. `hosted.js` enhances the real pages. `views.js` and `standalone.js` support file-only use.
 - `packaging/` contains the private Wi-Fi launcher and offline QR encoder.
 
+From the introduction or finished-model page, choose **Print this lesson (PDF)** for a paper copy of one model. Each file includes the paper setup, diagram key, steps and checks. The single-file course can print the current model offline. The Mac handoff includes the seven PDFs in **Print a lesson**. Use **Fit** when printing the A4 sheets on US Letter.
+
 ## Build
 
 Use an Apple Silicon Mac with Roc 0.1.0, Zig 0.17.1, Node.js, Python 3, Xcode command-line tools and Google Chrome. For the booklet and tests, install the two development dependencies and the matching Playwright WebKit browser. The distributed application has no npm dependencies.

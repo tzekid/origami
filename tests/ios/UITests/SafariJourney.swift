@@ -304,3 +304,62 @@ final class SafariJourney: XCTestCase {
         XCTAssertTrue(web.staticTexts["7 of 7 complete"].waitForExistence(timeout: 10))
     }
 }
+
+extension SafariJourney {
+    func testLessonPacketPreviews() throws {
+        continueAfterFailure = false
+        try openCatalog()
+        let web = safari.webViews.firstMatch
+        let progress = web.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-7] of 7 complete")).firstMatch
+        XCTAssertTrue(progress.waitForExistence(timeout: 10))
+        let completedBefore = try XCTUnwrap(Int(progress.label.prefix(1)))
+
+        // The native PDF viewer exposes printed text as accessibility elements.
+        // Read two page labels and the model name, then physically scroll the PDF.
+        func previewAndReturn(model: String, pages: Int) {
+            let printLink = web.links["Print this lesson (PDF)"].firstMatch
+            XCTAssertTrue(printLink.waitForExistence(timeout: 5))
+            if !printLink.isHittable { web.swipeUp() }
+            printLink.tap()
+            let firstPage = web.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Page 1 of \(pages)")).firstMatch
+            let secondPage = web.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Page 2 of \(pages)")).firstMatch
+            let title = web.descendants(matching: .any).matching(NSPredicate(format: "label == %@", model)).firstMatch
+            XCTAssertTrue(firstPage.waitForExistence(timeout: 10))
+            XCTAssertTrue(title.exists)
+            XCTAssertTrue(secondPage.exists)
+            capture("\(model) PDF page one")
+            let initialTop = secondPage.frame.minY
+            web.swipeUp()
+            XCTAssertLessThan(secondPage.frame.minY, initialTop - 50, "The PDF should scroll beyond its first page")
+            capture("\(model) PDF after scrolling")
+            web.swipeDown()
+            let back = safari.buttons["BackButton"].firstMatch
+            XCTAssertTrue(back.waitForExistence(timeout: 5))
+            XCTAssertTrue(back.isEnabled && back.isHittable)
+            back.tap()
+        }
+
+        openCatalogStep("Paper cup", "Prepare your paper")
+        XCTAssertTrue(web.staticTexts["Before you fold"].waitForExistence(timeout: 5))
+        previewAndReturn(model: "Paper cup", pages: 4)
+        XCTAssertTrue(web.staticTexts["Before you fold"].waitForExistence(timeout: 5))
+        XCTAssertTrue(web.staticTexts["Paper cup"].exists)
+        XCTAssertTrue(web.links["Begin folding"].exists)
+
+        tap("All lessons")
+        XCTAssertEqual(progress.label, "\(completedBefore) of 7 complete")
+        openCatalogStep("Puppy face", "4. Shorten the chin")
+        tap("Check finished model")
+        let alreadyComplete = web.staticTexts["Lesson complete"].waitForExistence(timeout: 2)
+        confirmCompletion()
+        previewAndReturn(model: "Puppy face", pages: 2)
+        XCTAssertTrue(web.staticTexts["Try it"].waitForExistence(timeout: 5))
+        XCTAssertTrue(web.staticTexts["Puppy face"].exists)
+        XCTAssertTrue(web.staticTexts["Lesson complete"].exists)
+        XCTAssertTrue(web.links["Revisit the last fold"].exists)
+        capture("Completed puppy after Safari Back")
+        tap("All lessons")
+        let expected = completedBefore + (alreadyComplete ? 0 : 1)
+        XCTAssertTrue(web.staticTexts["\(expected) of 7 complete"].waitForExistence(timeout: 5))
+    }
+}

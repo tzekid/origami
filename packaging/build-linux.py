@@ -48,7 +48,7 @@ def main():
         run(framework/"web","check",app/"main.roc","--sdk",sdk)
         run(framework/"web","build",app/"main.roc","--sdk",sdk,"-o",stage/"origami-server")
         public=stage/"support/public"
-        run("node",ROOT/"tests/print.cjs",print_html,public/"booklet.pdf")
+        run("node",ROOT/"tests/print.cjs",print_html,public/"booklet.pdf",public)
         (public/"connect.html").write_text(connect_page(args.public_url))
         shutil.copyfile(ROOT/"course/font-license.txt",public/"font-license.txt")
         out=ROOT/"dist/linux"

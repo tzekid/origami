@@ -19,5 +19,5 @@ chmod +x "dist/Origami/Open on phone.command"
 cp -R roc/sdk/notices/. dist/Origami/support/licenses/
 cp "$framework/LICENSE" dist/Origami/support/licenses/Roc-framework-MIT.txt
 cp course/font-license.txt dist/Origami/support/licenses/Bricolage-OFL.txt
-node tests/print.cjs "$root/build/booklet.html" "$root/dist/Origami/Fold-along booklet.pdf"
+node tests/print.cjs "$root/build/booklet.html" "$root/dist/Origami/Fold-along booklet.pdf" "$root/dist/Origami/Print a lesson"
 printf '%s\n' "Built dist/Origami."

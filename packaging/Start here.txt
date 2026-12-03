@@ -12,8 +12,10 @@ Play on a phone with this Mac
 Open a copy without Wi-Fi
 Double-click Your first folds.html in a desktop browser. It contains the complete interactive course. The phone and the standalone file save progress separately. A private-browsing session may discard progress when it ends.
 
-To send a learner something they can open on a phone without the Mac, give them Fold-along booklet.pdf. It has every step, with before-and-after drawings, recovery cues and a contents page. Open it in Files or a PDF reader.
+For one model, choose Print this lesson (PDF) on its introduction or finished-model page. You can also give someone one PDF from the Print a lesson folder. Use Fit when printing on US Letter paper. The standalone HTML offers Print this lesson directly from its introduction and finished-model pages.
 
-The order is Puppy face, Paper cup, Corner bookmark, Pleated hand fan, Fortune teller, Flat house. Compare Before and After and open Help with this fold when you need it. Most folds have playback. The two house roof folds have an Open pocket still you can select directly. At cup step 4 and house steps 8 and 9, choose Guided 3D above the drawing. Select a fold stage or change the viewpoint. Your real paper stays in the same position. Choose Diagram to return. Completion is yours to confirm after you try the finished model.
+For the entire course, give the learner Fold-along booklet.pdf. It has every step, with before-and-after drawings, recovery cues and a contents page. Open it in Files or a PDF reader.
+
+The order is Puppy face, Paper cup, Corner bookmark, Pleated hand fan, Fortune teller, Flat house and Kite-base swan. Compare Before and After and open Help with this fold when you need it. Most folds have playback. The two house roof folds have an Open pocket still you can select directly. At cup step 4 and house steps 8 and 9, choose Guided 3D above the drawing. Select a fold stage or change the viewpoint. Your real paper stays in the same position. Choose Diagram to return. Completion is yours to confirm after you try the finished model.
 
 Paper guide offers Quick fixes for common problems and Moves for specific techniques. Open it from a lesson to return to the same fold. The printed lookup is on page 2.

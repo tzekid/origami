@@ -156,3 +156,5 @@ html.orbit-modal-open,html.orbit-modal-open body{overflow:hidden;overscroll-beha
  html[data-server]:not(.enhanced) .player:has(.help[open],.swan-closeup[open]) .step-nav{position:static}
 }
 .legend-hold{width:42px;text-align:center;flex:none;color:#294c45;font:600 1.4rem/1 system-ui}
+
+.lesson-print{display:flex;align-items:center;width:fit-content;min-height:44px;margin:6px 0 0;padding:6px 0;background:transparent;color:inherit;font:inherit;text-decoration:underline;text-underline-offset:3px}

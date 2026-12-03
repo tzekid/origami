@@ -67,6 +67,8 @@ def main():
         shutil.copytree(ROOT / "support" / "public", public)
         if BOOKLET.exists():
             shutil.copyfile(BOOKLET, public / "booklet.pdf")
+        for packet in (ROOT / "Print a lesson").glob("lesson-*.pdf"):
+            shutil.copyfile(packet, public / packet.name)
         info = handoff_page(target)
         if hostname != address:
             numeric = f"http://{address}:{PORT}/"
