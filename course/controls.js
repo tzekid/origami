@@ -49,7 +49,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){s
 
 document.addEventListener('toggle',e=>{
  const panel=e.target;
- if(!panel.matches?.('details.help[open],details.study-fine[open]'))return;
+ if(!panel.matches?.('details.help[open],details.study-fine[open],details.swan-closeup[open]'))return;
  const nav=document.querySelector('.step-nav');
  if(!nav||getComputedStyle(nav).position!=='sticky')return;
  const box=panel.getBoundingClientRect(),clearance=nav.getBoundingClientRect().top-10;

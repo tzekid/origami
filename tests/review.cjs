@@ -62,6 +62,12 @@ async function run(engine,name){
      if(n!==11)assert.equal(await closeup.locator('svg text').allTextContents().then(labels=>labels.join(' ')),'Before After');
      else assert.match(await closeup.locator('figcaption').innerText(),/body|neck/i);
      assert((await summary.boundingBox()).height>=44);
+     // A visible disclosure can still sit underneath the fixed phone footer.
+     await page.waitForFunction(()=>{
+       const detail=document.querySelector('.swan-closeup').getBoundingClientRect();
+       const nav=document.querySelector('.step-nav').getBoundingClientRect();
+       return detail.top>=-1 && detail.bottom<=nav.top+1;
+     });
      await audit('swan detail '+n);
      await summary.press('Enter');assert(!await closeup.locator('figure').isVisible());
      assert.equal(await page.evaluate(()=>localStorage.getItem('paper-folds.v1')),saved);
