@@ -77,7 +77,7 @@ const swanLesson = {
       action: 'Hold the middle of the long neck, below the dangling beak. Let the sides near the top loosen. Swing only the short tip out to the right, then pinch the new slant where it meets the neck.',
       check: 'The beak projects forward on the right. Below it the neck stays tall, and the tail points the other way.',
       fix: 'Put the tail on the left first. If the beak is outside but points back at the tail, ease just the short tip down and swing it right. If the tip is buried, reopen the body to step 8 and fold it on top of the neck before closing again.',
-      captions: ['Hold the middle of the long neck. The short line points to the bend above your fingers.', 'The middle of the neck stays still as the beak swings to the right.', 'The beak points right, away from the tail.']
+      captions: ['Hold the middle of the long neck. The beak bends at the top, above your fingers.', 'The middle of the neck stays still as the beak swings to the right.', 'The beak points right, away from the tail.']
     }
   ]
 };

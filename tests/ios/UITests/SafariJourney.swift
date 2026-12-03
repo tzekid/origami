@@ -203,7 +203,10 @@ final class SafariJourney: XCTestCase {
         tap("Next step");tap("After");tap("Next step");tap("After")
         tap("Next step")
         XCTAssertTrue(web.staticTexts["Raise the neck"].waitForExistence(timeout: 5))
-        tap("After");tap("Before")
+        tap("After")
+        XCTAssertTrue(web.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Pinch the new slant")).firstMatch.exists)
+        tap("Before")
+        XCTAssertTrue(web.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "Hold the broad left half at the ring")).firstMatch.exists)
         tap("See which layers open");capture("Open body sides and outside neck");tap("See which layers open")
         capture("Neck root and tail")
         tap("Help with this fold");tap("More quick fixes")
@@ -212,10 +215,27 @@ final class SafariJourney: XCTestCase {
         example.tap();tap("After");tap("Return to my fold")
         XCTAssertTrue(web.staticTexts["Step 11 of 12"].waitForExistence(timeout: 5))
         tap("Next step");tap("After");capture("Swan profile")
-        tap("Help with this fold");tap("Recheck step 8 · Fold back the beak")
+        let help = web.buttons["Help with this fold"].firstMatch
+        let finish = web.links["Check finished model"].firstMatch
+        // The text and checkpoint fill the phone. Swipe the page first, as a
+        // learner must, and verify that the tap lands above the fixed footer.
+        web.swipeUp()
+        XCTAssertTrue(help.waitForExistence(timeout: 5))
+        XCTAssertTrue(help.isHittable)
+        XCTAssertLessThan(help.frame.maxY, finish.frame.minY)
+        capture("Step 12 help above the footer")
+        help.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
+        let repair = web.links["Recheck step 8 · Fold back the beak"].firstMatch
+        XCTAssertTrue(repair.waitForExistence(timeout: 5))
+        if repair.frame.midY >= finish.frame.minY || !repair.isHittable { web.swipeUp() }
+        XCTAssertTrue(repair.isHittable)
+        XCTAssertLessThan(repair.frame.midY, finish.frame.minY)
+        repair.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5)).tap()
         XCTAssertTrue(web.staticTexts["Step 8 of 12"].waitForExistence(timeout: 5))
-        tap("Return to my fold")
+        tap("After");tap("Return to my fold")
         XCTAssertTrue(web.staticTexts["Step 12 of 12"].waitForExistence(timeout: 5))
+        XCTAssertTrue(web.staticTexts["Lift just the short tip"].exists)
+        capture("Returned to the step 12 starting diagram")
         tap("Check finished model")
         XCTAssertTrue(web.staticTexts["Try it"].waitForExistence(timeout: 5))
     }

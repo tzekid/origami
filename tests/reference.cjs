@@ -38,6 +38,7 @@ async function namedLinks(p,selector){
 async function guideNames(p){
  await namedLinks(p,'.guide-jumps a,.lookup-row,.guide-return a');
  const rows=p.locator('.lookup-row');assert.equal(await rows.count(),17);
+ assert.match(await p.locator('.legend-row').filter({hasText:'Hold ring'}).first().innerText(),/keep this part still/);
  for(const row of await rows.all()){
   const title=await row.locator('strong').innerText(),clue=await row.locator('.lookup-clue').innerText();
   const destination=await row.locator('.lookup-step').innerText();
@@ -86,7 +87,7 @@ async function journeys(browser,hosted,width){
       const more=p.getByRole('link',{name:'More quick fixes'});
       assert((await more.boundingBox()).height>=44);
       await more.click();
-    }else await p.getByRole('link',{name:'Back to Quick fixes'}).click();
+    }else await p.getByRole('link',{name:'Quick fixes',exact:true}).click();
     await p.getByRole('heading',{name:'Quick fixes'}).waitFor();
     await p.getByRole('link',{name:'Return to my fold'}).click();
     await p.getByRole('heading',{name:'Fold the left ear'}).waitFor();assert.deepEqual(await progress(p),before);
@@ -169,6 +170,11 @@ async function withoutJS(browser){
  const ctx=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:640}}),p=await ctx.newPage();
  try{
   await queryLinks(p);
+  for(const [n,earlier] of [[11,10],[12,8]]){
+   await p.goto(href(true,'swan',n));await p.getByText('Help with this fold',{exact:true}).click();
+   await p.getByRole('link',{name:new RegExp('^Recheck step '+earlier+' ·')}).click();
+   await p.getByRole('link',{name:'Return to my fold'}).click();assert.equal(p.url(),href(true,'swan',n));
+  }
   await p.goto(href(true,'dog',2));await p.locator('.guide-link').click();await guideNames(p);
   await p.getByRole('link',{name:/^The whole side of the house opened/}).click();
   await p.getByRole('heading',{name:'Open the left roof pocket'}).waitFor();

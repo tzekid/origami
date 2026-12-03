@@ -152,3 +152,7 @@ html.orbit-modal-open,html.orbit-modal-open body{overflow:hidden;overscroll-beha
 .swan-detail figcaption{font-size:.92rem;line-height:1.4;margin-top:5px}
 .static-book figure.swan-detail{display:block}
 @media(max-width:370px){.step-nav{align-items:stretch}}
+@media(max-width:760px){
+ html[data-server]:not(.enhanced) .player:has(.help[open],.swan-closeup[open]) .step-nav{position:static}
+}
+.legend-hold{width:42px;text-align:center;flex:none;color:#294c45;font:600 1.4rem/1 system-ui}
