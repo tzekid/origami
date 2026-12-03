@@ -1,0 +1,6 @@
+{{%
+Ctx : { title : Str, slug : Str, back_url : Str, back_label : Str, sheets : Html }
+%}}
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#faf9f5"><title>{{ title }} · Printable lesson | Origami</title><link rel="stylesheet" href="/assets/print-preview.css"><script defer src="/assets/print-preview.js"></script></head><body>
+<nav class="print-tools" aria-label="Print options"><a href="{{ back_url }}">{{ back_label }}</a><button type="button" hidden>Print</button><a href="/assets/lesson-{{ slug }}.pdf" target="_blank" rel="noopener">Open PDF (new tab)</a></nav>
+<main>{{ sheets }}</main></body></html>

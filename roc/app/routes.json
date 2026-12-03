@@ -4,5 +4,6 @@
  {"name":"connect","method":"GET","path":"/connect"},
  {"name":"lesson","method":"GET","path":"/lessons/{slug}"},
  {"name":"step","method":"GET","path":"/lessons/{slug}/steps/{number:U64}"},
+ {"name":"packet","method":"GET","path":"/lessons/{slug}/print"},
  {"name":"finish","method":"GET","path":"/lessons/{slug}/finish"}
 ]}

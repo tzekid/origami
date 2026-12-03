@@ -14,12 +14,12 @@ async function checkHosted(browser) {
     for (const ending of ['', '/finish']) {
       await page.goto(lesson(id) + ending);
       const link = page.getByRole('link', {name: 'Print this lesson · ' + lessons[id] + ' pages', exact:true});
-      const packetPath = '/assets/lesson-' + id + '.html#' + (ending ? 'finish' : 'prep');
+      const packetPath = '/lessons/' + id + '/print?via=' + (ending ? 'finish' : 'prep');
       assert.equal(await link.getAttribute('href'), packetPath);
       assert((await link.boundingBox()).height >= 44);
       const before = await page.evaluate(() => localStorage.getItem('paper-folds.v1'));
       await link.click();
-      assert.equal(new URL(page.url()).pathname + new URL(page.url()).hash, packetPath);
+      assert.equal(new URL(page.url()).pathname + new URL(page.url()).search, packetPath);
       assert.equal(await page.locator('.sheet').count(), lessons[id]);
       assert(await page.getByRole('button', {name:'Print', exact:true}).isVisible());
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -53,13 +53,17 @@ async function checkHosted(browser) {
   await plain.goto(new URL('/guide?from=swan.12',course).href);
   await plain.getByText('Print one lesson', {exact:true}).click();
   await plain.getByRole('link',{name:'Kite-base swan · 8 pages',exact:true}).click();
-  await plain.goBack();
+  await plain.getByRole('link',{name:'Recheck step 8 on page 5',exact:true}).click();
+  await plain.getByRole('link',{name:'Back to paper guide'}).click();
   await plain.getByRole('link',{name:'Return to my fold'}).click();
   await plain.waitForURL(lesson('swan') + '/steps/12');
 
   await page.goto(new URL('/guide?from=swan.12',course).href);
   await page.getByText('Print one lesson', {exact:true}).click();
   await page.getByRole('link',{name:'Kite-base swan · 8 pages',exact:true}).click();
+  await page.getByRole('link',{name:'Recheck step 8 on page 5',exact:true}).click();
+  assert.equal(new URL(page.url()).hash,'#book-step-swan-8');
+  await page.reload();
   await page.getByRole('link',{name:'Back to paper guide'}).click();
   await page.waitForURL(url => url.pathname==='/guide' && url.search==='?from=swan.12');
   await page.getByRole('link',{name:'Return to my fold'}).click();

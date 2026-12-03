@@ -6,6 +6,7 @@ import Course
 import generated/Routes
 import generated/Layout
 import generated/Catalog
+import generated/Packet
 import generated/Intro
 import generated/Step
 import generated/Finish
@@ -119,6 +120,17 @@ finish = |m| {
  page(m.title,body,"finish",m.slug,m.steps.len()+1)
 }
 
+packet : Course.Model, Str, Origin -> Web.Response
+packet = |model,via,origin| {
+ back = match via {
+  "prep" => {href:Routes.lesson_path(model),label:"Back to lesson"}
+  "finish" => {href:Routes.finish_path(model),label:"Back to finished model"}
+  "guide" => {href:"${guide_path(origin)}#fold-offline",label:"Back to paper guide"}
+  _ => {href:Routes.home_path,label:"All lessons"}
+ }
+ Html.ok(Packet.render({title:model.title,slug:model.slug,back_url:back.href,back_label:back.label,sheets:Html.raw(model.print_body)}))
+}
+
 respond! : Web.Request, Context => Try(Web.Response, [RequestFailed(Str)])
 respond! = |request,models| Ok(match Routes.match_request(request.method,request.target) {
  Matched(Home) => catalog(models)
@@ -126,6 +138,10 @@ respond! = |request,models| Ok(match Routes.match_request(request.method,request
  Matched(Connect) => Web.reply(302,[{name:"location",value:"/assets/connect.html"}],[])
  Matched(Lesson({slug})) => match models.find_first(|m| m.slug==slug) { Ok(m)=>intro(m,models.len()) Err(_)=>missing }
  Matched(Step({slug,number})) => match models.find_first(|m| m.slug==slug) { Ok(m)=>show_step(m,number,Url.query_param_from_target(request.target,"ref").ok_or(""),origin_from(Url.query_param_from_target(request.target,"from").ok_or(""),models)) Err(_)=>missing }
+ Matched(Packet({slug})) => match models.find_first(|m| m.slug==slug) {
+  Ok(m)=>packet(m,Url.query_param_from_target(request.target,"via").ok_or(""),origin_from(Url.query_param_from_target(request.target,"from").ok_or(""),models))
+  Err(_)=>missing
+ }
  Matched(Finish({slug})) => match models.find_first(|m| m.slug==slug) { Ok(m)=>finish(m) Err(_)=>missing }
  NotFound => missing
  MethodNotAllowed({allowed}) => Web.reply(405,Routes.method_not_allowed_headers(allowed),Str.to_utf8("Method not allowed"))
