@@ -1,5 +1,6 @@
 app [Context, program] { pf: platform "../sdk/platform/main.roc" }
 import pf.Web
+import pf.Url
 import pf.Html
 import Course
 import generated/Routes
@@ -27,16 +28,6 @@ page : Str, Html.Html, Str, Str, U64 -> Web.Response
 page = |title,body,kind,slug,position| {
  guide_href = if slug.is_empty() {"/guide"} else {"/guide?from=${slug}.${position.to_str()}"}
  page_with_guide(title,body,kind,slug,position,guide_href)
-}
-
-query_value : Str, Str -> Str
-query_value = |target,key| {
- query = match target.split_first("?") { Ok({after,..})=>after Err(_)=>"" }
- prefix = "${key}="
- match query.split_on("&").find_first(|part| part.starts_with(prefix)) {
-  Ok(part)=>part.drop_prefix(prefix)
-  Err(_)=>""
- }
 }
 
 Origin : { key : Str, href : Str }
@@ -131,10 +122,10 @@ finish = |m| {
 respond! : Web.Request, Context => Try(Web.Response, [RequestFailed(Str)])
 respond! = |request,models| Ok(match Routes.match_request(request.method,request.target) {
  Matched(Home) => catalog(models)
- Matched(Guide) => show_guide(origin_from(query_value(request.target,"from"),models))
+ Matched(Guide) => show_guide(origin_from(Url.query_param_from_target(request.target,"from").ok_or(""),models))
  Matched(Connect) => Web.reply(302,[{name:"location",value:"/assets/connect.html"}],[])
  Matched(Lesson({slug})) => match models.find_first(|m| m.slug==slug) { Ok(m)=>intro(m,models.len()) Err(_)=>missing }
- Matched(Step({slug,number})) => match models.find_first(|m| m.slug==slug) { Ok(m)=>show_step(m,number,query_value(request.target,"ref"),origin_from(query_value(request.target,"from"),models)) Err(_)=>missing }
+ Matched(Step({slug,number})) => match models.find_first(|m| m.slug==slug) { Ok(m)=>show_step(m,number,Url.query_param_from_target(request.target,"ref").ok_or(""),origin_from(Url.query_param_from_target(request.target,"from").ok_or(""),models)) Err(_)=>missing }
  Matched(Finish({slug})) => match models.find_first(|m| m.slug==slug) { Ok(m)=>finish(m) Err(_)=>missing }
  NotFound => missing
  MethodNotAllowed({allowed}) => Web.reply(405,Routes.method_not_allowed_headers(allowed),Str.to_utf8("Method not allowed"))

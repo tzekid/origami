@@ -23,10 +23,24 @@ Use an Apple Silicon Mac with Roc 0.1.0, Zig 0.17.1, Node.js, Python 3, Xcode co
 ```sh
 npm ci
 npx playwright install webkit
-./build.sh /path/to/roc-web-framework /path/to/roc-web-sdk-0.1.0-arm64mac.tar.gz
+./build.sh /path/to/roc-web-framework /path/to/roc-web-sdk-origami.d6c3d4417b-arm64mac.tar.gz
 ```
 
-The script checks the tag and SDK hash, then extracts only the pinned commit into its own build directory. It reads the framework checkout without building in it. The prebuilt SDK is available in the [v0.1.0 release](https://github.com/tzekid/roc-web-framework/releases/tag/v0.1.0).
+Both build scripts read [framework commit `d6c3d44`](https://github.com/tzekid/roc-web-framework/commit/d6c3d4417b07c7b06c3a8003f6cc114387d51a0b) from a local Git clone containing that commit. They export its CLI into a fresh directory, verify the supplied SDK's SHA-256 and target, and replace the generated SDK installation before checking and linking the app. A build started with an older `roc/sdk` or `build/linux/sdk` picks up the pinned platform, including its URL query helper.
+
+Download the target archive from the [Origami SDK assets](https://github.com/tzekid/origami/releases/tag/framework-sdk-d6c3d44). The SHA-256 pins used by both scripts are in [packaging/framework_sdk.py](packaging/framework_sdk.py).
+
+- Apple Silicon Mac, `arm64mac` — `a0f08c1d2e06e5f2fb732c9e07d68861adbf6ff7e72fd1701e8114386cc5d210`
+- Baseline x86-64 Linux, `x64v1musl` — `0f1fcb9c323ee653d24e362994d662ff5148181886c31beab81a99ede092a0fd`
+
+The two archives were produced in separate clean source exports of the pinned commit with Roc 0.1.0, Zig 0.17.1 and the framework's locked dependencies. To build an SDK from a clean export, run the following command there with `TARGET` set to the desired target and `OUTPUT` to an absolute output directory.
+
+```sh
+python3 tools/package_sdk.py package --target "$TARGET" --version origami.d6c3d4417b \
+  --build --out-dir "$OUTPUT" --work-dir "$OUTPUT/native-build" --jobs 4
+```
+
+For the cross-build of the Linux SDK on Apple Silicon, set `CMAKE_TOOLCHAIN_FILE` to an absolute file containing `set(CMAKE_SYSTEM_NAME Linux)` and `set(CMAKE_SYSTEM_PROCESSOR x86_64)` on separate lines. The packager supplies the Zig compiler and archiver wrappers. Use the published archives for the exact build inputs recorded above.
 
 ## Verify
 
@@ -58,10 +72,10 @@ The opening image is a generated illustration of hands pressing a diagonal creas
 
 ## Build the public Linux edition
 
-With the same compiler and development dependencies, use the baseline x86-64 musl SDK from the pinned release. The script runs on Apple Silicon or Linux with a target-capable Roc compiler and Zig. The resulting server runs on x86-64 Linux. It reads no credentials and performs no deployment.
+With the same compiler and development dependencies, use the baseline x86-64 musl SDK from the Origami SDK assets above. The script runs on Apple Silicon or Linux with a target-capable Roc compiler and Zig. The resulting server runs on x86-64 Linux. It reads no credentials and performs no deployment.
 
 ```sh
-./build-linux.sh /path/to/roc-web-framework /path/to/roc-web-sdk-0.1.0-x64v1musl.tar.gz
+./build-linux.sh /path/to/roc-web-framework /path/to/roc-web-sdk-origami.d6c3d4417b-x64v1musl.tar.gz
 ```
 
 Copy `dist/linux` to the server together with its notices. Inside that directory start the application with the following command and put the HTTPS frontend in front of this loopback address. Only the files under `public` are learner downloads. Pass `--public-url` at build time to change the QR destination for another installation.

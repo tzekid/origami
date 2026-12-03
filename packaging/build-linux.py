@@ -1,20 +1,16 @@
 """Build the portable x86-64 musl server and public learner assets."""
 import argparse
-import hashlib
 import html
-import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
-import sys
+from tempfile import TemporaryDirectory
 from urllib.parse import urlsplit
+from framework_sdk import prepare
 from qrcodegen import QrCode
 
 ROOT = Path(__file__).resolve().parents[1]
-PIN = "0a42e22202cb426728f8c4f8b3fbc1bcdb11cf05"
-SDK_NAME = "roc-web-sdk-0.1.0-x64v1musl.tar.gz"
-SDK_SHA = "799402b1e163699b3d7db16220971d049976762e31f04de2ebc3b386e6c1a037"
 
 def run(*args, **kwargs):
     return subprocess.run(args, check=True, **kwargs)
@@ -35,42 +31,22 @@ def main():
     address = urlsplit(args.public_url)
     if address.scheme not in ("http","https") or not address.hostname or address.username or address.password:
         parser.error("--public-url must be a full HTTP or HTTPS course address")
-    sdk_hash = hashlib.sha256(args.sdk_archive.read_bytes()).hexdigest()
-    if sdk_hash != SDK_SHA:
-        parser.error("The SDK does not match the pinned x64v1musl release")
-    revision = run("git","-C",args.framework_checkout,"rev-parse","v0.1.0^{commit}",capture_output=True,text=True).stdout.strip()
-    if revision != PIN:
-        parser.error("The framework tag does not match the pinned commit")
     build = ROOT/"build/linux"
-    framework = build/"framework"
-    framework.mkdir(parents=True,exist_ok=True)
-    archive = build/"framework.tar"
-    run("git","-C",args.framework_checkout,"archive","-o",archive,PIN)
-    run("tar","-xf",archive,"-C",framework)
-    # The installer verifies the release manifest and adjacent SHA file.
+    build.mkdir(parents=True,exist_ok=True)
     sdk = build/"sdk"
-    if not sdk.exists():
-        archive = build/SDK_NAME
-        shutil.copyfile(args.sdk_archive,archive)
-        Path(str(archive)+".sha256").write_text(f"{SDK_SHA}  {SDK_NAME}\n")
-        run(framework/"web","sdk","install",archive,"--dest",sdk)
-    run(framework/"web","sdk","verify",sdk,"--target","x64v1musl")
     app = build/"app"
     shutil.copytree(ROOT/"roc/app/views",app/"views",dirs_exist_ok=True)
     for name in ("main.roc","routes.json"):shutil.copy2(ROOT/"roc/app"/name,app/name)
-    from tempfile import TemporaryDirectory
     with TemporaryDirectory(dir=build) as temp:
         stage=Path(temp)
+        framework=stage/"framework"
+        framework.mkdir()
+        prepare(args.framework_checkout,args.sdk_archive,"x64v1musl",framework,sdk)
         print_html=stage/"booklet.html"
         env=dict(os.environ,ORIGAMI_OUTPUT=str(stage),ORIGAMI_ROC_APP=str(app),ORIGAMI_PRINT_HTML=str(print_html))
         run("node",ROOT/"course/build.cjs",env=env)
-        run(framework/"web","check",app/"main.roc")
-        run("roc","build","--opt=speed","--target=x64v1musl","--output="+str(stage/"app.a"),app/"main.roc")
-        sys.path.insert(0,str(framework))
-        from tools.sdk import build_link_command
-        manifest=json.loads((sdk/"sdk-manifest.json").read_text())
-        cmd=build_link_command(sdk_dir=sdk,manifest=manifest,app_archive=stage/"app.a",output_binary=stage/"origami-server",zig_bin="zig")
-        run(*cmd)
+        run(framework/"web","check",app/"main.roc","--sdk",sdk)
+        run(framework/"web","build",app/"main.roc","--sdk",sdk,"-o",stage/"origami-server")
         public=stage/"support/public"
         run("node",ROOT/"tests/print.cjs",print_html,public/"booklet.pdf")
         (public/"connect.html").write_text(connect_page(args.public_url))

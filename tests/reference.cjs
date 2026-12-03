@@ -116,9 +116,44 @@ async function sectionFocus(browser,hosted){
   assert.notEqual(await p.locator('#symbols').evaluate(h=>getComputedStyle(h).outlineStyle),'none');
  }finally{await ctx.close();}
 }
+async function queryLinks(page){
+ const cup='/lessons/cup/steps/4',teller='/lessons/teller/steps/1';
+ const cases=[
+  ['/guide','guide',null],
+  ['/guide?from=cup.4','guide',cup],
+  ['/guide?from=cup%2E4','guide',cup],
+  ['/guide?%66rom=cup.4','guide',cup],
+  ['/guide?from=teller.1&from=cup.4','guide',teller],
+  ['/guide?from=','guide',null],
+  ['/guide?from=&from=cup.4','guide',null],
+  ['/guide?from=%ZZ','guide',null],
+  [cup+'?ref=fixes','example',null],
+  [cup+'?ref=fix%65s','example',null],
+  [cup+'?ref=','step',null],
+  [cup+'?ref=%ZZ','step',null],
+  [cup+'?ref=unknown&ref=fixes','step',null],
+  [cup+'?%72ef=fix%65s&%66rom=cup%2E4','example',cup],
+ ];
+ for(const [target,kind,back] of cases){
+  const response=await page.goto(native+target);
+  assert.equal(response.status(),200,target);
+  assert.equal(await page.locator('html').getAttribute('data-page'),kind,target);
+  const link=page.getByRole('link',{name:'Return to my fold',exact:true});
+  if(back===null)assert.equal(await link.count(),0,target);
+  else assert.equal(await link.getAttribute('href'),back,target);
+ }
+ await page.goto(native+'/guide?%66rom=cup%2E4');
+ const example=page.getByRole('link',{name:/^The whole side of the house opened/});
+ assert.equal(await example.getAttribute('href'),'/lessons/house/steps/8?ref=fixes&from=cup.4');
+ await example.click();
+ await page.getByRole('link',{name:'Return to my fold'}).click();
+ await page.getByRole('heading',{name:'Lower only the front tip'}).waitFor();
+ assert.equal(page.url(),native+cup);
+}
 async function withoutJS(browser){
  const ctx=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:640}}),p=await ctx.newPage();
  try{
+  await queryLinks(p);
   await p.goto(href(true,'dog',2));await p.locator('.guide-link').click();await guideNames(p);
   await p.getByRole('link',{name:/^The whole side of the house opened/}).click();
   await p.getByRole('heading',{name:'Open the left roof pocket'}).waitFor();
@@ -139,7 +174,7 @@ async function withoutJS(browser){
   try{
    for(const hosted of [true,false])await journeys(b,hosted,hosted?320:375);
    await withoutJS(b);await sectionFocus(b,true);await sectionFocus(b,false);
-   console.log(name+' passed three repairs in both editions from active and completed-model refolds, keyboard movement lookup, native no-JS return and offline anchor history.');
+   console.log(name+' passed three repairs in both editions from active and completed-model refolds, keyboard movement lookup, encoded guide and example links, canonical no-JS return and offline anchor history.');
   }finally{await b.close();}
  }
 })().catch(err=>{console.error(err);process.exit(1)});
