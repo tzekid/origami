@@ -76,6 +76,31 @@ for(let i=0;i<=10;i++) {
   assert.ok(hasPoint(neck.faces,...neck.root));
   assert.ok(hasPoint(beak.faces,...beak.headRoot));
 }
+// Read the actual projected hold ring, including its white keyline. A learner
+// holding the marked patch must never catch any of the moving neck or beak.
+for(let sample=0;sample<=100;sample++) {
+  const t=sample/100, svg=art.draw(model,10,t),pose=art.sidePose(t,0);
+  const ring=svg.match(/<circle cx="([^"]+)" cy="([^"]+)" r="([^"]+)"/);
+  const [cx,cy,r]=ring.slice(1).map(Number);
+  const projected=[...svg.matchAll(/<polygon points="([^"]+)"/g)].map((m,i)=>({
+    p:m[1].split(' ').map(pt=>pt.split(',').map(Number)), source:pose.faces[i]
+  }));
+  const held=projected.findLast(f=>inside(f.p,cx,cy));
+  assert.ok(held && !held.source.tags.includes('neck'),'ring center identifies stationary body paper');
+  for(let n=0;n<24;n++) {
+    const angle=Math.PI*n/12, radius=r+5;
+    const x=cx+radius*Math.cos(angle),y=cy+radius*Math.sin(angle);
+    assert.equal(projected.findLast(f=>inside(f.p,x,y)),held,'the ring and its clearance fit on one exposed stationary face');
+  }
+  // The held face is genuinely in the left half, away from the right-hand root.
+  const atTail=held.source.p.some(p=>p[0]<-.66);
+  assert.ok(atTail && !held.source.tags.includes('beak'));
+}
+const dangling=art.sidePose(1,0);
+assert.ok(dangling.headTip[1]>dangling.headRoot[1]+.2 && dangling.headTip[0]>dangling.headRoot[0],
+  'outside beak tip hangs down and slightly right before step 12');
+assert.ok(hasPoint(frames[8].filter(f=>f.tags.includes('beak')),0,-.75),
+  'the beak crease is one quarter of the tip-to-root distance down from the tip');
 const finished=art.sidePose(1,1);
 assert.ok(finished.headRoot[1] < -.5, 'neck rises above the body');
 assert.ok(finished.headTip[0] > finished.headRoot[0]+.2, 'beak projects to the right');

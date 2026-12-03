@@ -151,3 +151,4 @@ html.orbit-modal-open,html.orbit-modal-open body{overflow:hidden;overscroll-beha
 .swan-detail>svg{display:block;width:100%;height:auto;max-height:210px}
 .swan-detail figcaption{font-size:.92rem;line-height:1.4;margin-top:5px}
 .static-book figure.swan-detail{display:block}
+@media(max-width:370px){.step-nav{align-items:stretch}}

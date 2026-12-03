@@ -138,7 +138,7 @@ const swanArt = (() => {
       const pose = index===10 ? sidePose(t,0) : sidePose(1,t);
       let svg=pose.faces.map(f=>paint(f,model,view)).join('');
       if(opts.hero) return svg;
-      const pivot = index===10 ? pose.root : pose.headRoot;
+      const bodyGrip = [-.70,.16]; // Exposed tail-side paper, clear of the folded neck.
       if(t===0 && opts.arrows) {
         const tag=index===10?'neck':'beak';
         svg=markedFaces(pose.faces,model,view,f=>f.tags.includes(tag)?f:null);
@@ -153,7 +153,7 @@ const swanArt = (() => {
         const bend=[start[0]-3,stop[1]];
         svg+=turnArrow(start,bend,stop);
       }
-      return svg+(index===10?hold(pivot,view):headGuide(pose,view,false));
+      return svg+(index===10?hold(bodyGrip,view):headGuide(pose,view,false));
     }
     const move=folds[index], before=planarFrames()[index];
     const faces=planarFold(before,move,t);

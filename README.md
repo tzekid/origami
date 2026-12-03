@@ -4,9 +4,9 @@ Learn origami with real paper. Open the [live course](https://origami.plosca.ru/
 
 ## Paper guide
 
-Seven movement examples and seven common folding problems link to specific lesson steps. The guide remembers the source lesson and position in the address, so looking up another model does not update its progress. A learner can return to their own fold directly, or revisit the same guide section. The hosted guide and examples also work without JavaScript. The offline no-script edition links within the full course and uses browser Back to retrace a lookup. The printable guide is page 2 of the booklet; each entry lists its lesson, step and printed page.
+Eight movement examples and nine common folding problems link to specific lesson steps. The guide remembers the source lesson and position in the address, so looking up another model does not update its progress. A learner can return to their own fold directly, or revisit the same guide section. The hosted guide and examples also work without JavaScript. The offline no-script edition links within the full course and uses browser Back to retrace a lookup. The printable guide is page 2 of the booklet; each entry lists its lesson, step and printed page.
 
-The seventh lesson is a traditional kite-base swan. It introduces matching an entire sloping edge to a center crease, then shaping a neck while holding the tail still. The last two steps use a side profile. The paper guide links directly to the kite base and to help when the body lifts with the neck. Each model keeps its original progress key.
+The seventh lesson is a traditional kite-base swan. It introduces matching an entire sloping edge to a center crease, then shaping a neck while holding the tail still. The last two steps use a side profile. The paper guide covers the kite base, setting the outside fold and three common faults. From the last two steps, a learner can revisit the fold that trapped the neck or beak and return without changing saved progress. Each model keeps its original progress key.
 
 ## Structure
 

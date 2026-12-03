@@ -1,8 +1,8 @@
 const swanLesson = {
-  id: 'swan', title: 'Kite-base swan', skill: 'Align edges to a center crease',
+  id: 'swan', title: 'Kite-base swan', skill: 'Make a kite base and shape a neck',
   color: '#91B7B6', light: '#FFF5DE',
   intro: 'Make a narrow kite, then give your swan a tall neck and a beak that points forward.',
-  prep: 'Use a thin square about 15–20 cm across. Lay it down with a corner pointing toward you. If the faces differ, put the lighter one up.',
+  prep: 'Use a thin square about 20 cm across so the short beak is easier to handle. Lay it down with a corner pointing toward you. If the faces differ, put the lighter one up.',
   goal: 'A tall neck rises at one end of the body. The beak reaches forward and the pointed tail extends behind it.',
   proof: 'Hold the left half of the body side-on, with the tail pointing left. Trace the long upper edge from the tail to the neck. Follow the neck up, then along the short beak to the right. Let go of the neck while you hold the body. Its angle should hold.',
   steps: [
@@ -50,7 +50,7 @@ const swanLesson = {
       captions: ['The narrow near point goes to the far point.', 'The broader half stays on the table.', 'Two tips meet. The top one belongs to the neck.']
     }, {
       name: 'Fold back the beak', beforeLabel: 'Only the narrow tip moves',
-      action: 'Slip a finger under the narrow top flap at the far end. Judge the distance from that tip to the neck root. Fold about a quarter of that length back toward you to make a short beak. Keep the beak on top. Leave the broad tail underneath pointing away.',
+      action: 'Slip a finger under the narrow top flap at the far end. Measure by eye from that tip to the neck root. About a quarter of the way down, make a crease across the narrow flap and bend its tip back toward you. Keep the beak on top. Leave the broad tail underneath pointing away.',
       check: 'Lift the short folded tip with a fingernail. The broad pointed tail beneath it has kept its full length.',
       fix: 'If the tail bends too, undo this fold. Separate the narrow neck from the tail and take just the end of the neck.',
       captions: ['Stripes mark just the tip of the narrow flap.', 'Keep the wider tail underneath flat.', 'A short doubled-back tip lies on the neck.']
@@ -63,20 +63,20 @@ const swanLesson = {
     }, {
       name: 'Close the body', beforeLabel: 'Fold the far half behind',
       action: 'Lift the paper. Fold the far half away from you and behind the near half along the long center crease. Bring the plain faces together. The folded neck stays on the outside. Keep the tail pointing left and look at the side facing you.',
-      check: 'The long closed spine runs across the top. Below it you can feel the tail at the left and the folded neck lying along the side of the body.',
+      check: 'Trace the long closed spine across the top. The pointed tail is at its left end. The folded neck lies on the outside of the body.',
       fix: 'If the neck disappears between the body halves, open this last fold. Bring the plain sides together so the folded neck stays on the outside.',
       captions: ['The dashed arrow carries the far half behind.', 'The neck stays on the outside.', 'Side view from here onward. Tail left, folded neck root right.']
     }, {
       name: 'Raise the neck', beforeLabel: 'Grip the body and lift',
       action: 'Hold the left half of the body near the tail. Ease the two body halves slightly apart at the bottom so the old neck crease on the right can loosen. Lift both sides of the narrow folded neck together. When it points up, pinch the new slant where it meets the body.',
-      check: 'The broad tail still points left. The neck rises from the other end. The short beak still hangs against the neck.',
+      check: 'The broad tail points left. The neck rises on the right. The short beak hangs tip-down on the outside of the neck, on the face nearest you.',
       fix: 'If the whole swan lifts, rest the body level again. Move your grip left toward the tail. Let the old crease on the right open as you lift the neck.',
-      captions: ['Hold the broad left half. The ring marks the outer end of the neck crease on the right.', 'The neck rises while the body stays level. Let the crease beside the ring loosen.', 'Pinch the new sloping crease at the base of the upright neck. The short beak still hangs down.']
+      captions: ['Hold the broad left half at the ring. Lift the free end of the narrow neck. Its crease is on the right.', 'Keep the body still at the ring. Let the old crease on the right loosen as you raise the neck.', 'Pinch the new slant at the base of the neck on the right. The short beak hangs down on the face toward you.']
     }, {
       name: 'Set the beak', beforeLabel: 'Lift just the short tip',
       action: 'Hold the middle of the long neck, below the dangling beak. Let the sides near the top loosen. Swing only the short tip out to the right, then pinch the new slant where it meets the neck.',
       check: 'The beak projects forward on the right. Below it the neck stays tall, and the tail points the other way.',
-      fix: 'If the neck comes down, reset its angle and pinch the root again. Move your grip to the middle of the long neck so its top can open.',
+      fix: 'Put the tail on the left first. If the beak is outside but points back at the tail, ease just the short tip down and swing it right. If the tip is buried, reopen the body to step 8 and fold it on top of the neck before closing again.',
       captions: ['Hold the middle of the long neck. The short line points to the bend above your fingers.', 'The middle of the neck stays still as the beak swings to the right.', 'The beak points right, away from the tail.']
     }
   ]

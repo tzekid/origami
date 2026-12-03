@@ -212,6 +212,10 @@ final class SafariJourney: XCTestCase {
         example.tap();tap("After");tap("Return to my fold")
         XCTAssertTrue(web.staticTexts["Step 11 of 12"].waitForExistence(timeout: 5))
         tap("Next step");tap("After");capture("Swan profile")
+        tap("Help with this fold");tap("Recheck step 8 · Fold back the beak")
+        XCTAssertTrue(web.staticTexts["Step 8 of 12"].waitForExistence(timeout: 5))
+        tap("Return to my fold")
+        XCTAssertTrue(web.staticTexts["Step 12 of 12"].waitForExistence(timeout: 5))
         tap("Check finished model")
         XCTAssertTrue(web.staticTexts["Try it"].waitForExistence(timeout: 5))
     }

@@ -37,7 +37,7 @@ async function namedLinks(p,selector){
 }
 async function guideNames(p){
  await namedLinks(p,'.guide-jumps a,.lookup-row,.guide-return a');
- const rows=p.locator('.lookup-row');assert.equal(await rows.count(),14);
+ const rows=p.locator('.lookup-row');assert.equal(await rows.count(),17);
  for(const row of await rows.all()){
   const title=await row.locator('strong').innerText(),clue=await row.locator('.lookup-clue').innerText();
   const destination=await row.locator('.lookup-step').innerText();
@@ -97,6 +97,20 @@ async function journeys(browser,hosted,width){
   const link=p.getByRole('link',{name:/^Tuck a tip inside/});await link.focus();await p.keyboard.press('Enter');
   await p.getByRole('heading',{name:'Tuck the left tip inside'}).waitFor();
   await p.getByRole('link',{name:'Return to my fold'}).click();await p.getByRole('heading',{name:'Fold the left ear'}).waitFor();
+ }finally{await context.close();}
+}
+async function revisitSwanFold(browser,hosted){
+ const context=await browser.newContext({viewport:{width:320,height:568},reducedMotion:'reduce'});
+ try{
+  const p=await context.newPage();
+  for(const [n,earlier] of [[11,10],[12,8]]){
+   await p.goto(href(hosted,'swan',n));const saved=await progress(p);
+   await p.getByText('Help with this fold',{exact:true}).click();
+   await p.getByRole('link',{name:new RegExp('^Recheck step '+earlier+' ·')}).click();
+   await p.getByText('Step '+earlier+' of 12',{exact:true}).waitFor();assert.deepEqual(await progress(p),saved);
+   await p.getByRole('link',{name:'Return to my fold'}).click();
+   await p.getByText('Step '+n+' of 12',{exact:true}).waitFor();assert.deepEqual(await progress(p),saved);
+  }
  }finally{await context.close();}
 }
 async function sectionFocus(browser,hosted){
@@ -173,7 +187,7 @@ async function withoutJS(browser){
  for(const [name,engine,options] of [['chromium',chromium,{executablePath:process.env.ORIGAMI_CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}],['webkit',webkit,{}]]){
   const b=await engine.launch(options);
   try{
-   for(const hosted of [true,false])await journeys(b,hosted,hosted?320:375);
+   for(const hosted of [true,false]){await journeys(b,hosted,hosted?320:375);await revisitSwanFold(b,hosted);}
    await withoutJS(b);await sectionFocus(b,true);await sectionFocus(b,false);
    console.log(name+' passed four repairs in both editions from active and completed-model refolds, keyboard movement lookup, encoded guide and example links, canonical no-JS return and offline anchor history.');
   }finally{await b.close();}
