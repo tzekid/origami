@@ -92,3 +92,53 @@ html[data-server]:not(.enhanced) .board:has(.study-mode) .board-top{flex-directi
  .player:has(.board[data-show-depth]) .step-nav{position:static}
  .study-cue{margin-block:2px 6px}
 }
+
+/* The whole finished illustration opens the pocket study. */
+.teller .finish-sample:has(.orbit-open)>:is(img,svg){width:100%;height:calc(100% - 34px);position:absolute;inset:0}
+.orbit-open{position:absolute;inset:0;display:grid;align-items:end;justify-items:center;padding:0 6px 8px;border:0;background:transparent;color:var(--ink);font:inherit}
+.orbit-open span{display:inline-flex;align-items:center;gap:6px;border:1px solid #678d80;background:#f8faf2;border-radius:20px;padding:3px 12px;font-size:.86rem;font-weight:650}
+.orbit-open .icon{width:18px;height:18px}
+.orbit-open:hover span,.orbit-open:focus-visible span{background:#fff;border-color:#1d584a}
+.orbit-open:focus-visible{outline-offset:-4px}
+html.orbit-modal-open,html.orbit-modal-open body{overflow:hidden;overscroll-behavior:none}
+.pocket-dialog{position:fixed;inset:0;width:100%;height:100dvh;max-width:none;max-height:none;margin:0;padding:12px;border:0;background:transparent;color:var(--ink);overflow:hidden;cursor:pointer}
+.pocket-dialog[open]{display:flex;align-items:center;justify-content:center}
+.orbit-sheet{width:min(580px,100%);max-height:100%;overflow:auto;overscroll-behavior:contain;background:var(--paper);border:1px solid #7d978b;border-radius:16px;box-shadow:0 12px 50px #12292345;cursor:auto}
+.pocket-dialog::backdrop{background:rgb(24 43 39/.50)}
+.orbit-head{position:sticky;top:0;z-index:1;background:var(--paper);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 14px 6px 18px}
+.orbit-head h2{margin:0;font:700 clamp(1.25rem,3vw,1.65rem)/1.15 var(--display)}
+.pocket-dialog button{background:var(--paper);color:var(--ink);min-height:44px;font-size:.92rem;font-family:inherit;font-weight:600;line-height:1.2}
+.orbit-head .orbit-done{padding:0 12px;background:var(--accent);border-radius:8px;color:#fff}
+.orbit-stage{height:clamp(174px,36svh,320px);background-color:#e4eee6;background-image:linear-gradient(to right,#6c8b7b17 1px,transparent 1px),linear-gradient(to bottom,#6c8b7b17 1px,transparent 1px);background-size:24px 24px;border-block:1px solid #bdcfc2}
+.orbit-stage canvas,.orbit-stage>svg{display:block;width:100%;height:100%}
+.orbit-stage canvas{touch-action:none;cursor:grab}
+.orbit-stage canvas:active{cursor:grabbing}
+.orbit-stage canvas:focus-visible{outline:2px solid #447063;outline-offset:-3px}
+.orbit-content{padding:10px 16px 12px}
+.orbit-fingers{display:flex;gap:12px;flex-wrap:wrap;margin:0;color:#253f36;font-size:.89rem;font-weight:650}
+.orbit-fingers span{display:inline-flex;gap:5px;align-items:center}
+.orbit-key{font-weight:500;color:var(--muted)}
+.orbit-fingers i{font:normal .72rem/1 system-ui;letter-spacing:1px}
+.orbit-cue{margin:5px 0 10px;line-height:1.36;min-height:2.72em}
+.orbit-presets{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:2px;border:1px solid #aebfb3;border-radius:9px}
+.orbit-presets button{border-radius:6px;padding:3px}
+.orbit-presets button[aria-pressed=true]{color:white;background:#29483f}
+.orbit-controls{display:flex;gap:12px;justify-content:space-between;margin-top:8px}
+.orbit-pair{display:grid;grid-template-columns:repeat(2,minmax(44px,1fr));align-content:start}
+.orbit-pair>span{grid-column:span 2;color:var(--muted);font-size:.77rem;line-height:1.5;font-weight:650;text-align:center}
+.orbit-pair button{min-width:44px;padding:2px 6px;background:#edf1ea;border:1px solid #b5c3b9;font-size:1.25rem}
+.orbit-pair button:first-of-type{border-radius:7px 0 0 7px}.orbit-pair button:last-of-type{border-radius:0 7px 7px 0;border-left:0}
+.orbit-pair button[aria-disabled=true]{color:#6c776e;background:#f6f7f1}
+.orbit-instructions{margin:8px 0 0;font-size:.84rem;line-height:1.35;color:var(--muted)}
+.orbit-static :is(.orbit-presets,.orbit-controls,.orbit-fingers,.orbit-instructions){display:none}
+.orbit-static .orbit-cue{margin:.4em 0;min-height:0}
+@media(max-width:370px){.pocket-dialog{padding:10px}.orbit-content{padding-inline:10px}.orbit-controls{gap:4px}.orbit-head{padding-inline:10px}.orbit-presets button{font-size:.84rem}}
+
+@media(max-width:440px){.orbit-cue{min-height:4.08em}.orbit-fingers{font-size:.83rem;gap:9px}}
+
+@media(max-width:440px) and (max-height:640px){
+ .orbit-stage{height:clamp(145px,32dvh,188px)}
+ .orbit-content{padding-block:7px}
+ .orbit-cue{margin:3px 0 6px}
+ .orbit-controls,.orbit-instructions{margin-top:5px}
+}

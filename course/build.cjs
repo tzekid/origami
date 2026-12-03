@@ -2,7 +2,8 @@ const fs=require('node:fs'),path=require('node:path'),vm=require('node:vm');
 const src=__dirname, course=path.resolve(process.env.ORIGAMI_OUTPUT||path.resolve(src,'../dist/Origami'));
 fs.mkdirSync(course,{recursive:true});
 const read=file=>fs.readFileSync(path.join(src,file),'utf8');
-const data=read('lessons.js'),geo=['fan.js','teller.js','house.js','paper.js','depth-scenes.js'].map(read).join('\n'),views=read('depth-panel.js')+'\n'+read('views.js'),ui=[read('state.js'),read('reference.js'),views,read('controls.js'),read('depth-controls.js'),read('standalone.js')].join('\n').replace('__COVER__','data:image/webp;base64,'+fs.readFileSync(path.join(src,'cover.webp')).toString('base64'));
+const tellerViewer=read('teller-model.js')+'\n'+read('teller-viewer.js');
+const data=read('lessons.js'),geo=['fan.js','teller.js','house.js','paper.js','depth-scenes.js'].map(read).join('\n'),views=read('depth-panel.js')+'\n'+read('views.js'),ui=[read('state.js'),read('reference.js'),views,read('controls.js'),read('depth-controls.js'),tellerViewer,read('standalone.js')].join('\n').replace('__COVER__','data:image/webp;base64,'+fs.readFileSync(path.join(src,'cover.webp')).toString('base64'));
 const env=vm.createContext({});vm.runInContext(data+'\n'+geo,env);
 const {lessons,diagram,diagramCaption,foldDepth}=vm.runInContext('({lessons,diagram,diagramCaption,foldDepth})',env);
 vm.runInContext(read('depth-panel.js'),env);
@@ -74,6 +75,7 @@ const motionModels=lessons.map(({id,title,color,light,steps})=>({id,title,color,
 const coordinates=data.slice(0,data.indexOf('const lessons ='))+'\n'+data.slice(data.indexOf('function diagramCaption('));
 const interactive=[coordinates,'const lessons='+JSON.stringify(motionModels)+';',geo,read('state.js'),read('controls.js'),read('depth-controls.js'),read('hosted.js')].join('\n');
 fs.writeFileSync(path.join(pub,'player.js'),interactive);
+fs.writeFileSync(path.join(pub,'teller-orbit.js'),tellerViewer+'\ninstallTellerViewer();');
 fs.writeFileSync(path.join(appDir,'chrome.html'),sprites+'<a href="#content" class="skip">Skip to lesson content</a>');
 vm.runInContext("const hosted=true;const saved={where:{},done:[],last:''};"+read('state.js').slice(read('state.js').indexOf('const icon='))+views,env);
 const downloads='<section class="offline-links"><h2>Fold offline</h2><p><a href="/assets/booklet.pdf" download="Fold-along booklet.pdf">Save the illustrated booklet (PDF)</a></p><p><a href="/assets/first-folds.html" download="Your first folds.html">Save the interactive desktop course (HTML)</a></p></section>';

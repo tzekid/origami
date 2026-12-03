@@ -120,7 +120,7 @@ finish : Course.Model -> Web.Response
 finish = |m| {
  has_next = !m.next_slug.is_empty()
  body=Finish.render({
-  slug:m.slug,title:m.title,image:"/assets/${m.slug}.svg",goal:m.goal,proof:m.proof,
+  has_orbit:m.slug=="teller",slug:m.slug,title:m.title,image:"/assets/${m.slug}.svg",goal:m.goal,proof:m.proof,
   previous:Routes.step_path({slug:m.slug,number:m.steps.len()}),
   next:if has_next { Routes.lesson_path({slug:m.next_slug}) } else {Routes.home_path},
   next_title:if has_next {"Next lesson"} else {"Back to lessons"},

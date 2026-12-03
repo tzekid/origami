@@ -17,6 +17,7 @@ function renderRoute({focus=true}={}){
    const section=document.getElementById(id);section.focus({preventScroll:true});section.scrollIntoView();
  }
  if(currentPage==='step'&&motion.matches)drawPhase(0);
+ if(currentPage==='finish'&&current.id==='teller')installTellerViewer();
  const main=app.querySelector('main');if(main)main.id='content';
 }
 

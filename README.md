@@ -83,3 +83,11 @@ A matched prototype compared projected SVG with a real 24-bit WebGL depth buffer
 Run `node tests/depth-geometry.cjs` for the hinge, landing, mirrored panel and occlusion checks. With the local server running, `node tests/depth.cjs` checks keyboard control, view and pose selection, phone layouts, read-only repair examples, saved progress, and static fallbacks in both browser engines.
 
 Run `node tests/depth-gpu.cjs` to compare the shipping SVG face order with a real WebGL depth buffer in Chromium and WebKit. WebGL is used only by this development test.
+
+## Fortune teller finish card
+
+On the last card of the fortune teller, select **Explore in 3D**. The square-flap side starts facing the learner. One dot marks a thumb pocket and two dots mark an index pocket. **Under a flap** brings a marked lip to the front so the learner can follow the arrow into the gap. **Reverse side** shows the four triangular flaps. The on-screen marks are a guide to holding plain paper.
+
+The finish route loads a small WebGL renderer for this model. It allocates a graphics context only when the illustration opens. The loose flaps, pocket floors and entry arrow share a depth buffer. Drag or use the arrow keys to turn, or use the individual controls. Pinch, + and − change the magnification. Closing restores the still, scroll position and keyboard focus. Opening again starts fitted. The ordinary course works with JavaScript off; if 3D rendering is unavailable, the viewer uses the lesson’s entry map and side cutaway.
+
+Run `node tests/teller-model.cjs` to check the pocket seams, interior gaps and frontmost surfaces against real renders. With the course server running, `node tests/teller-orbit.cjs` checks the hosted and file editions, gestures, closing methods and saved progress.

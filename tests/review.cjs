@@ -60,6 +60,12 @@ async function run(engine,name){
      assert(inset.y+inset.height<=nav.y,'The full pocket illustration fits above the phone navigation');await shot(page,name+'-bookmark');await audit('tuck');}
    await page.getByRole('link',{name:n===count?'Check finished model':'Next step',exact:true}).click();
   }
+  if(id==='teller'){
+    await page.getByRole('button',{name:'Explore in 3D'}).click();
+    await page.getByRole('button',{name:'Under a flap'}).click();
+    await audit('fortune teller pocket viewer');
+    await page.getByRole('button',{name:'Done'}).click();
+  }
   await page.getByRole('button',{name:'Mark complete'}).click();await page.getByText('Lesson complete',{exact:true}).waitFor();
   await page.getByRole('link',{name:'All lessons',exact:true}).click();
  }

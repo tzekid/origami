@@ -146,6 +146,54 @@ final class SafariJourney: XCTestCase {
         }
         XCTAssertTrue(web.staticTexts["Step 10 of 10"].waitForExistence(timeout: 10))
     }
+    func testFortuneTellerViewer() throws {
+        continueAfterFailure = false
+        try openCatalog()
+        let web = safari.webViews.firstMatch
+        openCatalogStep("Fortune teller", "15. Fit your four fingertips")
+        tap("Check finished model")
+        let trigger = web.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Explore in 3D")).firstMatch
+        XCTAssertTrue(trigger.waitForExistence(timeout: 10), web.debugDescription)
+        capture("Flat map before inspecting the pockets")
+        trigger.tap()
+        let stage = web.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Rotate the fortune teller")).firstMatch
+        XCTAssertTrue(stage.waitForExistence(timeout: 5), web.debugDescription)
+        checkStudyButtons(["Done", "Pockets", "Under a flap", "Reverse side", "Turn left", "Turn right", "Tilt lower", "Tilt higher", "Zoom in", "Zoom out"])
+        let state = web.staticTexts.matching(NSPredicate(format: "label CONTAINS %@", "degrees. Zoom ")).firstMatch
+        XCTAssertTrue(state.waitForExistence(timeout: 5))
+        let fitted = state.label
+        XCTAssertTrue(fitted.contains("Zoom 100 percent"))
+        stage.swipeLeft()
+        XCTAssertNotEqual(state.label, fitted)
+        stage.pinch(withScale: 1.45, velocity: 2)
+        XCTAssertFalse(state.label.contains("Zoom 100 percent"), state.label)
+        tap("Under a flap")
+        capture("A finger enters under the flap")
+        tap("Reverse side")
+        XCTAssertTrue(state.label.contains("Reverse face"))
+        tap("Done")
+        XCTAssertTrue(trigger.waitForExistence(timeout: 5))
+        trigger.tap()
+        XCTAssertTrue(state.waitForExistence(timeout: 5))
+        XCTAssertEqual(state.label, fitted)
+        tap("Turn right")
+        // Safari's WebView accessibility frame includes its status bar.
+        // Anchor to the sticky header's visible Done button. This point is in
+        // the dimmed web page, above the sheet and below the browser chrome.
+        let done = web.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Done")).firstMatch
+        XCTAssertTrue(done.exists)
+        let margin = safari.coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: web.frame.midX, dy: done.frame.minY - 25))
+        margin.tap()
+        XCTAssertTrue(trigger.waitForExistence(timeout: 5))
+        XCTAssertFalse(stage.exists)
+        trigger.tap()
+        XCTAssertTrue(state.waitForExistence(timeout: 5))
+        XCTAssertEqual(state.label, fitted)
+        tap("Done")
+        XCTAssertTrue(web.staticTexts["Try it"].exists)
+    }
+
     func beginCurrentLesson() {
         let web = safari.webViews.firstMatch
         if !web.links["Begin folding"].waitForExistence(timeout: 2) {

@@ -69,7 +69,7 @@ const tellerLesson = (() => {
     intro:'Fold two sets of four corners, then open a pocket for each thumb and index finger.',
     prep:'Use a thin square about 15–20 cm wide. Set one straight edge toward you, with the lighter face up if the sides differ. The near edge stays near you when you turn the model over.',
     goal:'Four fingertip pockets move together. You can switch which way the middle opens.',
-    proof:'Put both thumbs and both index fingers in the four square-flap pockets. Start with the fingertips together. Open one way, bring the tips together, then open the other way. Each finger keeps its own pocket.',
+    proof:'Face the four square flaps toward you with any edge nearest you. Slide your thumbs under the near pair and your index fingers under the far pair. Start with your fingertips together. Open one way, bring the tips together, then open the other way. Each finger keeps its own pocket.',
     steps:[
       crease('Mark the middle from side to side','Bring the right edge to the left edge. Match the corners, press, then open the square.','One crease runs from the middle of the far edge to the middle of the near edge.','If the two edges missed each other, open the fold and match the corners before pressing again.',[1,0],[-1,0]),
       crease('Cross the first crease','Bring the far edge to the near edge. Press, then open the square again.','The two creases cross at the center. Feel the crossing with a fingertip.','If you only find one crease, open the square and fold across the first crease.',[0,-1],[0,1]),
