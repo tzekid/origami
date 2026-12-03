@@ -314,37 +314,45 @@ extension SafariJourney {
         XCTAssertTrue(progress.waitForExistence(timeout: 10))
         let completedBefore = try XCTUnwrap(Int(progress.label.prefix(1)))
 
-        // The native PDF viewer exposes printed text as accessibility elements.
-        // Read two page labels and the model name, then physically scroll the PDF.
-        func previewAndReturn(model: String, pages: Int) {
-            let printLink = web.links["Print this lesson (PDF)"].firstMatch
+        // A printable web page keeps the native Back action in normal Safari
+        // content. The separate PDF link advertises its own tab.
+        func previewAndReturn(model: String, pages: Int, returnLabel: String, usingBrowserBack: Bool) {
+            let printLink = web.links["Print this lesson · \(pages) pages"].firstMatch
             XCTAssertTrue(printLink.waitForExistence(timeout: 5))
             if !printLink.isHittable { web.swipeUp() }
             printLink.tap()
             let firstPage = web.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Page 1 of \(pages)")).firstMatch
             let secondPage = web.descendants(matching: .any).matching(NSPredicate(format: "label == %@", "Page 2 of \(pages)")).firstMatch
-            let title = web.descendants(matching: .any).matching(NSPredicate(format: "label == %@", model)).firstMatch
             XCTAssertTrue(firstPage.waitForExistence(timeout: 10))
-            XCTAssertTrue(title.exists)
-            XCTAssertTrue(secondPage.exists)
-            capture("\(model) PDF page one")
-            let initialTop = secondPage.frame.minY
-            web.swipeUp()
-            XCTAssertLessThan(secondPage.frame.minY, initialTop - 50, "The PDF should scroll beyond its first page")
-            capture("\(model) PDF after scrolling")
-            web.swipeDown()
-            let back = safari.buttons["BackButton"].firstMatch
-            XCTAssertTrue(back.waitForExistence(timeout: 5))
-            XCTAssertTrue(back.isEnabled && back.isHittable)
-            back.tap()
+            XCTAssertTrue(web.staticTexts[model].firstMatch.exists)
+            XCTAssertTrue(web.buttons["Print"].firstMatch.exists)
+            XCTAssertTrue(web.links["Open PDF (new tab)"].firstMatch.exists)
+            let returnLink = web.links[returnLabel].firstMatch
+            XCTAssertTrue(returnLink.exists)
+            if usingBrowserBack {
+                capture("\(model) printable lesson")
+                let initialTop = secondPage.frame.minY
+                web.swipeUp()
+                XCTAssertLessThan(secondPage.frame.minY, initialTop - 50, "The packet should scroll past its first fold")
+                capture("\(model) after reading farther down")
+                web.swipeDown()
+                let back = safari.buttons["BackButton"].firstMatch
+                XCTAssertTrue(back.waitForExistence(timeout: 5))
+                XCTAssertTrue(back.isEnabled && back.isHittable)
+                back.tap()
+            } else {
+                returnLink.tap()
+            }
         }
 
         openCatalogStep("Paper cup", "Prepare your paper")
         XCTAssertTrue(web.staticTexts["Before you fold"].waitForExistence(timeout: 5))
-        previewAndReturn(model: "Paper cup", pages: 4)
-        XCTAssertTrue(web.staticTexts["Before you fold"].waitForExistence(timeout: 5))
-        XCTAssertTrue(web.staticTexts["Paper cup"].exists)
-        XCTAssertTrue(web.links["Begin folding"].exists)
+        for nativeBack in [true, false] {
+            previewAndReturn(model: "Paper cup", pages: 4, returnLabel: "Back to lesson", usingBrowserBack: nativeBack)
+            XCTAssertTrue(web.staticTexts["Before you fold"].waitForExistence(timeout: 5))
+            XCTAssertTrue(web.staticTexts["Paper cup"].exists)
+            XCTAssertTrue(web.links["Begin folding"].exists)
+        }
 
         tap("All lessons")
         XCTAssertEqual(progress.label, "\(completedBefore) of 7 complete")
@@ -352,11 +360,13 @@ extension SafariJourney {
         tap("Check finished model")
         let alreadyComplete = web.staticTexts["Lesson complete"].waitForExistence(timeout: 2)
         confirmCompletion()
-        previewAndReturn(model: "Puppy face", pages: 2)
-        XCTAssertTrue(web.staticTexts["Try it"].waitForExistence(timeout: 5))
-        XCTAssertTrue(web.staticTexts["Puppy face"].exists)
-        XCTAssertTrue(web.staticTexts["Lesson complete"].exists)
-        XCTAssertTrue(web.links["Revisit the last fold"].exists)
+        for nativeBack in [true, false] {
+            previewAndReturn(model: "Puppy face", pages: 2, returnLabel: "Back to finished model", usingBrowserBack: nativeBack)
+            XCTAssertTrue(web.staticTexts["Try it"].waitForExistence(timeout: 5))
+            XCTAssertTrue(web.staticTexts["Puppy face"].exists)
+            XCTAssertTrue(web.staticTexts["Lesson complete"].exists)
+            XCTAssertTrue(web.links["Revisit the last fold"].exists)
+        }
         capture("Completed puppy after Safari Back")
         tap("All lessons")
         let expected = completedBefore + (alreadyComplete ? 0 : 1)

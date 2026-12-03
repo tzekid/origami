@@ -1,0 +1,23 @@
+@media screen {
+  html { background: #e7ece7; color: #243839; }
+  body { max-width: 760px; margin: auto; font: 1rem/1.5 system-ui,sans-serif; }
+  nav { display:flex; flex-wrap:wrap; align-items:center; gap:4px 16px; padding:10px 20px; }
+  nav a, nav button { display:inline-flex; min-height:44px; align-items:center; color:#195348; font:inherit; }
+  nav button { border:0; border-radius:8px; padding:8px 18px; color:white; background:#195348; font-weight:650; cursor:pointer; }
+  nav a:focus-visible, nav button:focus-visible { outline:3px solid #185c88; outline-offset:2px; }
+  nav .return { display:none; }
+  nav .return:target { display:inline-flex; }
+  nav:has(.return:target) .all-lessons { display:none; }
+  .packet { margin:0 12px 14px; padding:clamp(14px,4vw,36px); background:white; border:1px solid #c5d0ca; border-radius:6px; }
+  .packet aside svg { max-width:100%; }
+  .packet footer { color:#243839; }
+  @media(max-width:480px) {
+    .packet-key ul { grid-template-columns:1fr; }
+    .packet figure:not(.swan-detail) { flex-direction:column; gap:8px; }
+    .packet figure:not(.swan-detail)>div { padding:4px 0; }
+    .sheet.packet figure:has(.middle-frame)>div { display:block; text-align:center; }
+    .packet aside { display:block; }
+    .packet aside div { max-width:100%; margin:auto; }
+  }
+}
+@media print { .print-tools { display:none; } }

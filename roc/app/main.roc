@@ -74,7 +74,7 @@ catalog = |models| {
 
 intro : Course.Model, U64 -> Web.Response
 intro = |m,total| page(m.title, Intro.render({
- slug:m.slug, title:m.title, order:m.order,total:total.to_str(), intro:m.intro, skill:m.skill,
+ print_pages:m.print_pages, slug:m.slug, title:m.title, order:m.order,total:total.to_str(), intro:m.intro, skill:m.skill,
  count:m.steps.len().to_str(), prep:m.prep, image:"/assets/${m.slug}.svg",
  begin:Routes.step_path({slug:m.slug,number:1}),
 }),"prep",m.slug,0)
@@ -111,7 +111,7 @@ finish : Course.Model -> Web.Response
 finish = |m| {
  has_next = !m.next_slug.is_empty()
  body=Finish.render({
-  has_orbit:m.slug=="teller",slug:m.slug,title:m.title,image:"/assets/${m.slug}.svg",goal:m.goal,proof:m.proof,
+  print_pages:m.print_pages,has_orbit:m.slug=="teller",slug:m.slug,title:m.title,image:"/assets/${m.slug}.svg",goal:m.goal,proof:m.proof,
   previous:Routes.step_path({slug:m.slug,number:m.steps.len()}),
   next:if has_next { Routes.lesson_path({slug:m.next_slug}) } else {Routes.home_path},
   next_title:if has_next {"Next lesson"} else {"Back to lessons"},

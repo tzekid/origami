@@ -12,7 +12,7 @@ Play on a phone with this Mac
 Open a copy without Wi-Fi
 Double-click Your first folds.html in a desktop browser. It contains the complete interactive course. The phone and the standalone file save progress separately. A private-browsing session may discard progress when it ends.
 
-For one model, choose Print this lesson (PDF) on its introduction or finished-model page. You can also give someone one PDF from the Print a lesson folder. Use Fit when printing on US Letter paper. The standalone HTML offers Print this lesson directly from its introduction and finished-model pages.
+For one model, choose Print this lesson on its introduction or finished-model page, then choose Print or Open PDF (new tab). You can also give someone one PDF from the Print a lesson folder. Use Fit when printing on US Letter paper. The standalone HTML offers Print this lesson directly from its introduction and finished-model pages.
 
 For the entire course, give the learner Fold-along booklet.pdf. It has every step, with before-and-after drawings, recovery cues and a contents page. Open it in Files or a PDF reader.
 

@@ -57,13 +57,30 @@ const printDocument=(head,css,body)=>head+'<style>'+font+css+'</style></head><bo
 fs.writeFileSync(printFile,printDocument(header,bookletStyle,pages.join('')));
 const packetDir=path.join(path.dirname(printFile),'lesson-packets');
 fs.mkdirSync(packetDir,{recursive:true});
-for(const model of lessons){
- const packetHeader=header.replace('<title>Your first folds | Origami</title>','<title>'+model.title+' | Origami</title>');
- fs.writeFileSync(path.join(packetDir,'lesson-'+model.id+'.html'),printDocument(packetHeader,lessonPacketStyle,renderLessonPacket(model)));
-}
 // Build the published course records and assets used by the Roc handlers.
 const appDir=process.env.ORIGAMI_ROC_APP||path.resolve(src,'../roc/app'),pub=path.join(course,'support/public');
 fs.mkdirSync(pub,{recursive:true});
+const previewStyle=read('print-preview.css');
+for(const model of lessons){
+ const stem='lesson-'+model.id;
+ const packetHeader=header.replace('<title>Your first folds | Origami</title>','<title>'+model.title+' | Origami</title>');
+ const pages=renderLessonPacket(model);
+ fs.writeFileSync(path.join(packetDir,stem+'.html'),printDocument(packetHeader,lessonPacketStyle,pages));
+ const lesson='/lessons/'+model.id;
+ const tools='<nav class="print-tools" aria-label="Print options">'+
+   '<a id="prep" class="return" href="'+lesson+'">Back to lesson</a>'+
+   '<a id="finish" class="return" href="'+lesson+'/finish">Back to finished model</a>'+
+   '<a id="guide" class="return" href="/guide#fold-offline">Back to paper guide</a>'+
+   '<noscript><span class="guide-history">Use your browser’s Back button to return to the same place in the paper guide.</span></noscript>'+
+   '<a class="all-lessons" href="/">All lessons</a>'+
+   '<button type="button" hidden>Print</button><a href="/assets/'+stem+'.pdf" target="_blank" rel="noopener">Open PDF (new tab)</a></nav>';
+ const script='<script defer src="/assets/print-preview.js"></script>';
+ const css=lessonPacketStyle+previewStyle+'.print-tools [hidden]{display:none}';
+ const noScriptStyle='<noscript><style>.guide-history{display:none}.print-tools:has(#guide:target) #guide{display:none}.print-tools:has(#guide:target) .guide-history{display:block}</style></noscript>';
+ const preview=packetHeader+noScriptStyle+'<style>@font-face{font-family:Bricolage;src:url(/assets/heading-latin.woff2) format("woff2");font-weight:200 800}'+css+'</style>'+script+'</head><body>'+tools+'<main>'+pages+'</main></body></html>';
+ fs.writeFileSync(path.join(pub,stem+'.html'),preview);
+}
+fs.copyFileSync(path.join(src,'print-preview.js'),path.join(pub,'print-preview.js'));
 fs.writeFileSync(path.join(pub,'first-folds.html'),standalone);
 fs.writeFileSync(path.join(pub,'studio.css'),"@font-face{font-family:Bricolage;src:url('/assets/heading-latin.woff2') format('woff2');font-weight:200 800;font-display:swap}"+read('layout.css'));
 fs.copyFileSync(path.join(src,'cover.webp'),path.join(pub,'cover.webp'));
@@ -76,7 +93,8 @@ fs.writeFileSync(path.join(pub,'player.js'),interactive);
 fs.writeFileSync(path.join(pub,'teller-orbit.js'),tellerViewer+'\ninstallTellerViewer();');
 fs.writeFileSync(path.join(appDir,'chrome.html'),sprites+'<a href="#content" class="skip">Skip to lesson content</a>');
 vm.runInContext("const hosted=true;const saved={where:{},done:[],last:''};"+read('state.js').slice(read('state.js').indexOf('const icon='))+views,env);
-const downloads='<section class="offline-links"><h2>Fold offline</h2><p><a href="/assets/booklet.pdf" download="Fold-along booklet.pdf">Save the illustrated booklet (PDF)</a></p><p><a href="/assets/first-folds.html" download="Your first folds.html">Save the interactive desktop course (HTML)</a></p></section>';
+const printLinks=lessons.map(m=>'<li><a class="lesson-print" href="/assets/lesson-'+m.id+'.html#guide">'+m.title+' · '+lessonPageGroups(m).length+' pages</a></li>').join('');
+const downloads='<section class="offline-links" id="fold-offline"><h2>Fold offline</h2><details><summary>Print one lesson</summary><ul>'+printLinks+'</ul></details><p><a href="/assets/booklet.pdf" download="Fold-along booklet.pdf">Save the illustrated booklet (PDF)</a></p><p><a href="/assets/first-folds.html" download="Your first folds.html">Save the interactive desktop course (HTML)</a></p></section>';
 const nativeGuide=referenceGuide('native').replace('</main>',downloads+'</main>');
 const guideCtx='{{%\nCtx : { has_origin : Bool, return_url : Str, example_suffix : Str }\n%}}\n';
 fs.writeFileSync(path.join(appDir,'views','Guide.html'),guideCtx+nativeGuide+'\n');
@@ -90,7 +108,7 @@ function rocVal(v){
 }
 const records=lessons.map((m,idx)=>{
  fs.writeFileSync(path.join(pub,m.id+'.svg'),diagram(m,m.steps.length-1,1,{hero:true}));
- return {slug:m.id,next_slug:lessons[idx+1]?.id||'',title:m.title,order:String(idx+1),intro:m.intro,skill:m.skill,prep:m.prep,goal:m.goal,proof:m.proof,
+ return {print_pages:String(lessonPageGroups(m).length),slug:m.id,next_slug:lessons[idx+1]?.id||'',title:m.title,order:String(idx+1),intro:m.intro,skill:m.skill,prep:m.prep,goal:m.goal,proof:m.proof,
  steps:m.steps.map((s,i)=>{
    const stem=m.id+'-'+(i+1);
    fs.writeFileSync(path.join(pub,stem+'-before.svg'),diagram(m,i,0,{arrows:true}));
@@ -106,5 +124,5 @@ const records=lessons.map((m,idx)=>{
    return {number:i+1,name:s.name,action:s.action,check:s.check,recovery:s.fix,revisit:earlierFoldLink(m,i+1,'native'),before:'/assets/'+stem+'-before.svg',after:'/assets/'+stem+'-after.svg',middle:s.squash?'/assets/'+stem+'-open.svg':'',middle_caption:s.squash?diagramCaption(s,.5):'',before_caption:diagramCaption(s,0),after_caption:diagramCaption(s,1),board_label:s.beforeLabel||(s.open?'Closed cup':'Stripes move'),direction:s.behind?'Fold behind':s.tuck?'Tuck inside':'',aids,depth_study:depthPanel(m,i,true)};
  })};
 });
-const types='Course :: [].{\n\nFold : { number : U64, name : Str, action : Str, check : Str, recovery : Str, revisit : Str, before : Str, after : Str, middle : Str, middle_caption : Str, before_caption : Str, after_caption : Str, board_label : Str, direction : Str, aids : Str, depth_study : Str }\nModel : { next_slug : Str, slug : Str, title : Str, order : Str, intro : Str, skill : Str, prep : Str, goal : Str, proof : Str, steps : List(Fold) }\n\nmodels : List(Model)\nmodels = ';
+const types='Course :: [].{\n\nFold : { number : U64, name : Str, action : Str, check : Str, recovery : Str, revisit : Str, before : Str, after : Str, middle : Str, middle_caption : Str, before_caption : Str, after_caption : Str, board_label : Str, direction : Str, aids : Str, depth_study : Str }\nModel : { print_pages : Str, next_slug : Str, slug : Str, title : Str, order : Str, intro : Str, skill : Str, prep : Str, goal : Str, proof : Str, steps : List(Fold) }\n\nmodels : List(Model)\nmodels = ';
 fs.writeFileSync(path.join(appDir,'Course.roc'),types+rocVal(records)+'\n}\n');
