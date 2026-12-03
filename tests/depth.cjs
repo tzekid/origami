@@ -24,7 +24,12 @@ async function inspect(page,hosted,id,n,width,engine) {
  const labelBox=await phaseLabel.boundingBox(), modeBox=await host.locator('.study-mode').boundingBox();
  assert(labelBox.width>10 && labelBox.height>10 && labelBox.x+labelBox.width<=modeBox.x,'2D movement legend must be legible beside the switch');
  const before=await storage(page);
- await page.getByRole('button',{name:'After',exact:true}).click();
+ const startingPhase=id==='cup' && width===320?'Mid-fold':id==='house' && n===9?'Open pocket':'After';
+ const phaseControl=page.getByRole('button',{name:startingPhase,exact:true});
+ await phaseControl.click();
+ assert.equal(await phaseControl.getAttribute('aria-pressed'),'true');
+ const startingDrawing=await page.locator('#drawing').innerHTML();
+ const status=host.getByRole('status');
  await depth.focus();await page.keyboard.press('Enter');
  assert(await host.locator('.study-live').isVisible());
  assert(!await phaseLabel.isVisible());
@@ -55,18 +60,65 @@ async function inspect(page,hosted,id,n,width,engine) {
  assert.equal(variants.size,6,'Six camera/pose combinations must render independently.');
  if(id==='cup'){
    await host.getByText('Adjust the fold',{exact:true}).click();
-   const slider=host.getByRole('slider');
+   const slider=host.getByRole('slider',{name:'Front flap',exact:true});
+   assert.equal(await host.getByRole('status').count(),1);
+   await slider.fill('51');
+   assert.match(await slider.getAttribute('aria-valuetext'),/51 percent.*lowering.*Rear tip/);
    await slider.fill('35');const partial=await art.innerHTML();
    await slider.focus();await page.keyboard.press('ArrowRight');
    assert.notEqual(await art.innerHTML(),partial);assert.match(await slider.getAttribute('aria-valuetext'),/36 percent/);
+   assert.match(await slider.getAttribute('aria-valuetext'),/lifting away/);
+   assert.equal(await status.textContent(),'','A native value change must clear the old preset announcement');
+   await host.getByText('Adjust the fold',{exact:true}).click();
+   assert.match(await host.locator('[data-study-cue]').innerText(),/Front flap 36 percent.*lifting away.*rim crease.*rear tip/i);
    await host.locator('[data-study-camera="0"]').click();
    assert.match(await host.locator('[role=status]').innerText(),/Front flap 36 percent/);
  }else assert.equal(await host.getByRole('slider').count(),0);
  await diagram.click();
  assert(await page.locator('#drawing').isVisible());assert(!await host.locator('.study-live').isVisible());
- assert.equal(await page.getByRole('button',{name:'After',exact:true}).getAttribute('aria-pressed'),'true');
+ assert.equal(await phaseControl.getAttribute('aria-pressed'),'true');
+ assert.equal(await page.locator('#drawing').innerHTML(),startingDrawing);
+ const restored=await status.textContent();
+ assert(restored.startsWith('Diagram. '+startingPhase));
+ if(startingPhase==='Mid-fold')assert.match(restored,/50 percent.*rear tip/i);
+ if(id==='house')assert.match(restored,n===8?/left eave/i:/lower right wall/i);
+ await depth.click();
+ if(id==='cup'){
+   assert.match(await status.textContent(),/See the tips.*Front flap 36 percent/);
+ }else{
+   assert.match(await status.textContent(),/Check the ridge.*Flat roof/);
+ }
+ await diagram.click();
+ await page.getByRole('button',{name:'Before',exact:true}).click();
+ assert.equal(await status.textContent(),'','The old restoration message must leave when the learner changes the diagram');
  assert.equal(await storage(page),before,'Looking around must not write progress.');
  assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Unexpected horizontal scroll.');
+}
+async function checkPausedReturn(browser,hosted){
+ const context=await browser.newContext({reducedMotion:'no-preference'});
+ try{
+  const page=await context.newPage();
+  await page.goto(pageURL(hosted,'cup',4));
+  await page.getByRole('button',{name:'Play fold'}).waitFor();
+  await page.clock.install({time:new Date('2026-01-01T00:00:00Z')});
+  await page.clock.pauseAt(new Date('2026-01-01T00:01:00Z'));
+  const button=name=>page.getByRole('button',{name,exact:true});
+  async function activate(control){await control.focus();await page.keyboard.press('Enter');}
+  for(const [elapsed,bounds,movement] of [[550,[24,26],/lifting away/],[1650,[74,76],/lowering/]]){
+   await activate(button('Before'));
+   await activate(button('Play fold'));
+   await page.clock.runFor(elapsed);
+   await activate(button('Pause'));
+   const drawing=await page.locator('#drawing').innerHTML();
+   await activate(button('Guided 3D'));
+   await activate(button('Diagram'));
+   const report=await page.locator('[data-study-status]').innerText();
+   const percent=Number(report.match(/Mid-fold, (\d+) percent/)?.[1]);
+   assert(percent>=bounds[0] && percent<=bounds[1],report);
+   assert.match(report,movement);
+   assert.equal(await page.locator('#drawing').innerHTML(),drawing);
+  }
+ }finally{await context.close();}
 }
 async function verify(engine,name) {
  const browser=await engine.launch(name==='chromium'?{executablePath:process.env.ORIGAMI_CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}:{});
@@ -86,6 +138,7 @@ async function verify(engine,name) {
     assert.deepEqual(errors,[]);await c.close();
    }
   }
+  for(const hosted of [true,false])await checkPausedReturn(browser,hosted);
   const c=await browser.newContext({javaScriptEnabled:false,viewport:{width:320,height:640}}),p=await c.newPage();
   for(const [id,n] of targets){
    await p.goto(pageURL(true,id,n));

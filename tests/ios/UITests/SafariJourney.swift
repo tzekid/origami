@@ -107,18 +107,29 @@ final class SafariJourney: XCTestCase {
         tap("Landed")
         capture("Cup front tip landed with rear tip held up")
         tap("Adjust the fold")
-        let range = web.sliders.firstMatch
+        let range = web.sliders["Front flap"].firstMatch
         XCTAssertTrue(range.waitForExistence(timeout: 5))
         if !range.isHittable { web.swipeUp() }
         let oldValue = range.value as? String
         range.coordinate(withNormalizedOffset: CGVector(dx: 0.37, dy: 0.5)).tap()
-        XCTAssertNotEqual(range.value as? String, oldValue)
+        let adjusted = try XCTUnwrap(range.value as? String)
+        XCTAssertNotEqual(adjusted, oldValue)
+        XCTAssertTrue(adjusted.contains("Rear tip stays up"), adjusted)
+        let percent = try XCTUnwrap(adjusted.split(separator: " ").first)
         tap("See the tips")
+        let cameraStatus = web.staticTexts.matching(NSPredicate(format: "label BEGINSWITH %@", "See the tips. Front flap \(percent) percent.")).firstMatch
+        XCTAssertTrue(cameraStatus.waitForExistence(timeout: 5))
+        tap("Diagram")
+        XCTAssertTrue(web.staticTexts["Diagram. After. Feel for one flap on the front and one tip still pointing up."].waitForExistence(timeout: 5))
+        tap("Guided 3D")
+        XCTAssertTrue(cameraStatus.waitForExistence(timeout: 5))
+        XCTAssertEqual(range.value as? String, adjusted)
         tap("Diagram")
         tap("All lessons")
         openCatalogStep("Flat house", "8. Open the left roof pocket")
         for (number, side) in [(8, "left"), (9, "right")] {
             XCTAssertTrue(web.staticTexts["Step \(number) of 10"].waitForExistence(timeout: 10))
+            tap("Open pocket")
             tap("Guided 3D")
             checkStudyButtons(["Look inside", "Check the ridge", "Closed", "Open pocket", "Flat roof"])
             tap("Closed")
@@ -129,6 +140,8 @@ final class SafariJourney: XCTestCase {
             tap("Flat roof")
             capture("Landed \(side) ridge")
             tap("Diagram")
+            let restored = "Diagram. Open pocket. Hold the lower \(side) wall flat. Slip a fingertip under the horizontal lip of the upper pocket."
+            XCTAssertTrue(web.staticTexts[restored].waitForExistence(timeout: 5))
             tap("Next step")
         }
         XCTAssertTrue(web.staticTexts["Step 10 of 10"].waitForExistence(timeout: 10))

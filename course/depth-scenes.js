@@ -16,9 +16,9 @@ const foldDepth = (() => {
     if(m.steps[i].depthStudy==='cup-tip')return {
       title:'Separate the two tips',
       poses:[
-        {label:'Aligned',cue:'The tips touch. Rub their edges apart while holding the lower wall.'},
-        {label:'Separated',cue:'Hold the lower wall and lift only the front tip. The rear tip stays up.',alternateCue:'The flap turns at the rim crease. Its tip travels toward the landing mark.'},
-        {label:'Landed',cue:'Feel for one flap on the front and one tip still pointing up.'}
+        {label:'Aligned',cue:'The tips touch. Rub their edges apart while holding the lower wall.',alternateCue:'Hold the cup below the rim crease. Separate the front tip from the rear tip before folding.'},
+        {label:'Separated',cue:'Hold the lower wall and lift only the front tip. The rear tip stays up.',alternateCue:'Keep the rear tip upright. Fold only the front tip over the rim crease toward the lower wall.'},
+        {label:'Landed',cue:'Feel for one flap on the front and one tip still pointing up.',alternateCue:'Feel the front flap folded over the rim crease. The rear tip still points up.'}
       ],cameras:[{label:'See the tips'},{label:'See the hinge'}]
     };
     const side=m.steps[i].squash;
@@ -26,7 +26,7 @@ const foldDepth = (() => {
       title:'Open the '+side+' roof pocket',
       poses:[
         {label:'Closed',cue:'Hold the lower '+side+' wall. Slide upward until you catch the horizontal lip.'},
-        {label:'Open pocket',cue:'Hold the lower '+side+' wall at the ring. Slip a fingertip into the pocket above it.',alternateCue:'Keep the wall flat. Lower the raised ridge to the landing mark on its edge.'},
+        {label:'Open pocket',cue:'Hold the lower '+side+' wall flat. Slip a fingertip under the horizontal lip of the upper pocket.',alternateCue:'Hold the lower '+side+' wall flat. Press the raised ridge onto the outer '+side+' edge of that wall.'},
         {label:'Flat roof',cue:side==='left'?'The left eave projects beyond the wall. Its lower edge lines up with the right lip.':'Trace both eaves. They reach the same height while the lower walls stay flat.'}
       ],cameras:[{label:'Look inside'},{label:'Check the ridge'}]
     };

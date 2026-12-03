@@ -3,6 +3,13 @@ function setStudyChoice(host,group,choice){
    button.setAttribute('aria-pressed',String(button.getAttribute('data-study-'+group)===String(choice)));
  }
 }
+function cupPositionCue(percent){
+ if(percent===0)return 'Both tips aligned.';
+ if(percent===100)return 'Front tip down. Rear tip still up.';
+ if(percent<50)return 'Front flap lifting away at the rim crease. Rear tip stays up.';
+ if(percent===50)return 'Front flap halfway over the rim crease. Rear tip stays up.';
+ return 'Front flap lowering over the rim crease onto the front wall. Rear tip stays up.';
+}
 function updateStudy(host,announce){
  const meta=foldDepth.meta(current,currentIndex);
  const pose=Number(host.dataset.pose),camera=Number(host.dataset.camera);
@@ -10,21 +17,28 @@ function updateStudy(host,announce){
  const bend=host.dataset.bend===undefined?undefined:Number(host.dataset.bend);
  host.querySelector('[data-study-art]').innerHTML=foldDepth.draw(current,currentIndex,{pose,camera,bend});
  const selected=meta.poses[pose];
+ const percent=Math.round((bend??pose/2)*100);
  let cue=camera===1 && selected.alternateCue?selected.alternateCue:selected.cue;
- if(bend!==undefined)cue='The moving tip follows the arc around the rim. The rear tip stays upright.';
- host.querySelector('[data-study-cue]').textContent=cue;
+ let stage=selected.label;
+ if(bend!==undefined){
+   stage='Front flap '+percent+' percent';
+   cue=cupPositionCue(percent);
+ }else if(fine){
+   stage+=', '+percent+' percent';
+ }
+ host.querySelector('[data-study-cue]').textContent=bend===undefined?cue:stage+'. '+cue;
  setStudyChoice(host,'pose',bend===undefined?pose:-1);
  setStudyChoice(host,'camera',camera);
  if(fine){
-   const percent=Math.round((bend??[0,.5,1][pose])*100);
-   fine.value=String(percent);host.querySelector('output').value=percent+'%';
-   const tactile=percent===0?'Tips aligned.':percent===100?'Front tip down. Rear tip still up.':'Only the front flap moves. The rear tip stays up.';
-   fine.setAttribute('aria-valuetext',percent+' percent. '+tactile);
+   fine.value=String(percent);
+   host.querySelector('[data-study-percent]').textContent=percent+'%';
+   fine.setAttribute('aria-valuetext',percent+' percent. '+cupPositionCue(percent));
  }
- if(announce){
-   const stage=bend===undefined?selected.label:'Front flap '+Math.round(bend*100)+' percent';
-   host.querySelector('[data-study-status]').textContent=meta.cameras[camera].label+'. '+stage+'. '+cue;
- }
+ // The focused slider reports its own value. A separate live message for
+ // every arrow key would compete with it; remove the previous command instead.
+ const status=host.querySelector('[data-study-status]');
+ const message=announce?meta.cameras[camera].label+'. '+stage+'. '+cue:'';
+ if(status.textContent!==message)status.textContent=message;
 }
 function toggleStudy(host,enabled){
  const board=host.closest('.board');
@@ -35,6 +49,13 @@ function toggleStudy(host,enabled){
    // Pausing preserves the fold the learner was comparing in the diagram.
    if(playing){stop();drawPhase(phase);}
    updateStudy(host,true);
+ }else{
+   const pose=phase===0?0:phase===1?2:1;
+   const step=current.steps[currentIndex];
+   const progress=Math.max(1,Math.min(99,Math.round(phase*100)));
+   const position=phase===0?'Before':phase===1?'After':step.squash?'Open pocket':'Mid-fold, '+progress+' percent';
+   const physical=pose===1 && step.depthStudy==='cup-tip'?cupPositionCue(progress):foldDepth.meta(current,currentIndex).poses[pose].cue;
+   host.querySelector('[data-study-status]').textContent='Diagram. '+position+'. '+physical;
  }
 }
 document.addEventListener('click',event=>{

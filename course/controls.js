@@ -13,6 +13,8 @@ function drawPhase(value){
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.view)===phase)));
  const play=document.querySelector('#play');
  if(!play)return;
+ if(motion.matches)play.setAttribute('aria-pressed',String(phase===.5));
+ else play.removeAttribute('aria-pressed');
  const playLabel=motion.matches?'Mid-fold':playing?'Pause':phase===1?'Replay':phase>0?'Continue':'Play fold';
  if(play.textContent!==playLabel)play.innerHTML=icon(motion.matches?'angle':playing?'pause':'play')+'<span>'+playLabel+'</span>';
 }
@@ -26,6 +28,11 @@ document.addEventListener('click',e=>{
  if(b.id==='complete' && current){
    if(!saved.done.includes(current.id))saved.done.push(current.id);
    persist(); refreshCompletion();document.querySelector('.finish-buttons a.primary')?.focus();return;
+ }
+ // The diagram's own live phase label takes over after a mode return.
+ if(b.hasAttribute('data-view')||b.id==='play'){
+   const status=b.closest('.board')?.querySelector('[data-study-status]');
+   if(status?.textContent)status.textContent='';
  }
  if(b.hasAttribute('data-view')){stop();drawPhase(Number(b.dataset.view));return;}
  if(b.id==='play'){
