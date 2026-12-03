@@ -8,7 +8,8 @@ const native=(process.env.ORIGAMI_URL||'http://127.0.0.1:8747').replace(/\/$/,''
 const examples=[
  ['Both cup tips came down','cup',4,'Lower only the front tip'],
  ['The fan opens flat in one spot','fan',5,'Make four ridges'],
- ['The whole side of the house opened','house',8,'Open the left roof pocket']
+ ['The whole side of the house opened','house',8,'Open the left roof pocket'],
+ ['The whole swan lifts with the neck','swan',11,'Raise the neck']
 ];
 const href=(hosted,id,n)=>hosted?native+'/lessons/'+id+'/steps/'+n:file+'#lesson/'+id+'/'+n;
 async function progress(page){
@@ -36,7 +37,7 @@ async function namedLinks(p,selector){
 }
 async function guideNames(p){
  await namedLinks(p,'.guide-jumps a,.lookup-row,.guide-return a');
- const rows=p.locator('.lookup-row');assert.equal(await rows.count(),12);
+ const rows=p.locator('.lookup-row');assert.equal(await rows.count(),14);
  for(const row of await rows.all()){
   const title=await row.locator('strong').innerText(),clue=await row.locator('.lookup-clue').innerText();
   const destination=await row.locator('.lookup-step').innerText();
@@ -174,7 +175,7 @@ async function withoutJS(browser){
   try{
    for(const hosted of [true,false])await journeys(b,hosted,hosted?320:375);
    await withoutJS(b);await sectionFocus(b,true);await sectionFocus(b,false);
-   console.log(name+' passed three repairs in both editions from active and completed-model refolds, keyboard movement lookup, encoded guide and example links, canonical no-JS return and offline anchor history.');
+   console.log(name+' passed four repairs in both editions from active and completed-model refolds, keyboard movement lookup, encoded guide and example links, canonical no-JS return and offline anchor history.');
   }finally{await b.close();}
  }
 })().catch(err=>{console.error(err);process.exit(1)});

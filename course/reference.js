@@ -6,7 +6,8 @@ const foldReference={
   {title:'Fold behind',clue:'Lift the paper off the table and bend the tip away. Feel for the flap on the back.',id:'cup',n:5,art:'before'},
   {title:'Tuck a tip inside',clue:'Lift the pocket lip with a fingertip. Feed the loose tip into the same gap.',id:'mark',n:5,art:'before'},
   {title:'Alternate ridges and valleys',clue:'Run a finger across the near edge. The folds alternate up and down under your finger.',id:'fan',n:5,art:'before'},
-  {title:'Open and squash a pocket',clue:'Hold the lower wall flat. Sweep upward to catch the lip of the pocket above it.',id:'house',n:8,art:'open'}
+  {title:'Open and squash a pocket',clue:'Hold the lower wall flat. Sweep upward to catch the lip of the pocket above it.',id:'house',n:8,art:'open'},
+  {title:'Make a kite base',clue:'Hold the narrow point still. Lay each long sloping edge along the center crease. The two edges meet for their whole length.',id:'swan',n:3,art:'after'}
  ],
  fixes:[
   {title:'Both cup tips came down',clue:'Raise both tips. Rub them apart and lower only the front one. Feel for one tip still pointing up.',id:'cup',n:4},
@@ -14,7 +15,8 @@ const foldReference={
   {title:'The whole side of the house opened',clue:'Close the door to the middle. Pin its lower half with your thumb and slide a fingertip up to the horizontal lip.',id:'house',n:8},
   {title:'The bookmark tip is on the outside',clue:'Lift the loose tip out of the way. Find the gap behind the lip first, then feed the tip beneath it.',id:'mark',n:5},
   {title:'The puppy’s chin shows a flap',clue:'Open the chin. Bend both layers behind the face and feel along the new straight edge.',id:'dog',n:4},
-  {title:'I see triangles where my fingers should go',clue:'Turn the whole fortune teller over. Feel for four square flaps with loose inner corners.',id:'teller',n:14}
+  {title:'I see triangles where my fingers should go',clue:'Turn the whole fortune teller over. Feel for four square flaps with loose inner corners.',id:'teller',n:14},
+  {title:'The whole swan lifts with the neck',clue:'Hold the left half of the body and leave the right-hand fold loose. Raise the narrow neck, then pinch the new slant where it meets the body.',id:'swan',n:11}
  ]
 };
 const sectionTitles={fixes:'Quick fixes',moves:'Moves',symbols:'Symbols',paper:'Paper'};

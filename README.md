@@ -4,9 +4,9 @@ Learn origami with real paper. Open the [live course](https://origami.plosca.ru/
 
 ## Paper guide
 
-Six movement examples and six common folding problems link to specific lesson steps. The guide remembers the source lesson and position in the address, so looking up another model does not update its progress. A learner can return to their own fold directly, or revisit the same guide section. The hosted guide and examples also work without JavaScript. The offline no-script edition links within the full course and uses browser Back to retrace a lookup. The printable guide is page 2 of the booklet; each entry lists its lesson, step and printed page.
+Seven movement examples and seven common folding problems link to specific lesson steps. The guide remembers the source lesson and position in the address, so looking up another model does not update its progress. A learner can return to their own fold directly, or revisit the same guide section. The hosted guide and examples also work without JavaScript. The offline no-script edition links within the full course and uses browser Back to retrace a lookup. The printable guide is page 2 of the booklet; each entry lists its lesson, step and printed page.
 
-A seventh model is deferred until a physical trial establishes useful landmarks and an observed beginner can follow the critical fold. This release adds practice and recovery for the existing six models.
+The seventh lesson is a traditional kite-base swan. It introduces matching an entire sloping edge to a center crease, then shaping a neck while holding the tail still. The last two steps use a side profile. The paper guide links directly to the kite base and to help when the body lifts with the neck. Each model keeps its original progress key.
 
 ## Structure
 
@@ -65,6 +65,8 @@ For native touch tests, use `xcodegen generate --spec tests/ios/project.yml` and
 The lesson instructions, fold coordinates and diagrams are original. Traditional fold references include [Kids Web Japan](https://web-japan.org/kidsweb/virtual/origami/exploring02b.html), [The Japan Society](https://www.japansociety.org.uk/rsn/lessons/resources/RSN-Resources-OrigamiCup.pdf), [Richland Library](https://www.richlandlibrary.com/blog/2021-04-26/origami-corner-bookmarks), and [Robert J. Lang on diagram conventions](https://langorigami.com/article/origami-diagramming-conventions/).
 
 The [Asian Art Museum’s paper fan activity](https://education.asianart.org/resources/decorate-and-fold-a-paper-fan/) illustrates alternating pleats and a pinched grip. Our square-paper version marks eight panels by repeated halving and holds the grip by hand. The fortune teller’s two rounds of corner folds and four-finger grip were checked against the [Origami Resource Center’s sequence](https://origami-resource-center.com/fortune-teller/) and [Petersfield Museum and Art Gallery’s illustrated instructions](https://www.petersfieldmuseum.co.uk/sites/default/files/Downloads/MCM%20Engagement%20Fortunte%20Teller%20%281%29.pdf#page=2). The pinched fan and finger-pocket opening diagrams are schematic. Neither reference provides evidence of beginner testing for this course.
+
+The swan uses original instructions and diagrams. Its fold order and neck shaping were checked against [Origami.me’s traditional swan](https://origami.me/swan/) and [Origami Plus’s swan](https://origami.plus/origami-swan). A geometry check can verify paper landmarks; unassisted first-time folding still needs observation.
 
 The flat house follows the photographed double-gate version in the [Santa Monica Conservancy instructions](https://www.smconservancy.org/wp-content/uploads/2020/03/Origami-House-Instructions.pdf) and [Gippsland Homelessness Network campaign kit, pages 10–13](https://www.gippslandhomelessnessnetwork.org.au/assets/2023/campaign-kit_v2.pdf#page=10). Its two pocket squashes have independently selectable Before, Open pocket and After views. The open view is an original angled schematic. The horizontal entry lip, stationary lower wall, level eaves, and final turnover were checked against the photographs. Neither source establishes learner success with this implementation.
 

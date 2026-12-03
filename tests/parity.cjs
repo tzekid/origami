@@ -1,7 +1,7 @@
 const fs=require('fs'),path=require('path'),vm=require('vm'),assert=require('assert/strict');
 const {chromium}=require(process.env.ORIGAMI_PLAYWRIGHT||'playwright');
 const root=path.resolve(__dirname,'..'),dir=process.env.ORIGAMI_SOURCE||path.join(root,'course'),url=process.env.ORIGAMI_URL||'http://127.0.0.1:8747';
-const ctx=vm.createContext({});vm.runInContext(['lessons.js','fan.js','teller.js','house.js','paper.js'].map(f=>fs.readFileSync(path.join(dir,f),'utf8')).join('\n'),ctx);
+const ctx=vm.createContext({});vm.runInContext(['lessons.js','swan-lesson.js','fan.js','teller.js','house.js','paper.js','swan.js'].map(f=>fs.readFileSync(path.join(dir,f),'utf8')).join('\n'),ctx);
 const {lessons,diagram}=vm.runInContext('({lessons,diagram})',ctx);
 (async()=>{
  const b=await chromium.launch({executablePath:process.env.ORIGAMI_CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome',headless:true});
@@ -48,13 +48,29 @@ const {lessons,diagram}=vm.runInContext('({lessons,diagram})',ctx);
    }));
  });
  const returning=await upgrade.newPage();await returning.goto(url);
- await returning.getByText('5 of 6 complete',{exact:true}).waitFor();
+ await returning.getByText('5 of 7 complete',{exact:true}).waitFor();
  assert.equal(new URL(await returning.locator('.intro .primary').getAttribute('href'),url).pathname,'/lessons/house');
  await returning.locator('.intro .primary').click();await returning.getByRole('link',{name:'Begin folding'}).click();
  assert.equal(new URL(returning.url()).pathname,'/lessons/house/steps/1');
+ // The original six finished models keep their marks and order after upgrading.
+ await returning.evaluate(()=>localStorage.setItem('paper-folds.v1',JSON.stringify({
+  done:['dog','cup','mark','fan','teller','house'],where:{dog:5,cup:7,mark:7,fan:7,teller:16,house:11},last:'house'
+ })));
+ await returning.goto(url);await returning.getByText('6 of 7 complete',{exact:true}).waitFor();
+ assert.equal(new URL(await returning.locator('.intro .primary').getAttribute('href'),url).pathname,'/lessons/swan');
+ await returning.locator('.intro .primary').click();await returning.getByRole('link',{name:'Begin folding'}).click();
+ assert.equal(await returning.evaluate(()=>JSON.parse(localStorage.getItem('paper-folds.v1')).done.length),6);
+ // A re-fold that was already in progress takes precedence over a new model.
+ await returning.evaluate(()=>{
+  const key='paper-folds.v1',saved=JSON.parse(localStorage.getItem(key));
+  saved.where.house=8;saved.last='house';delete saved.where.swan;
+  localStorage.setItem(key,JSON.stringify(saved));
+ });
+ await returning.goto(url);await returning.getByRole('link',{name:'Resume flat house'}).click();
+ assert.equal(returning.url(),url+'/lessons/house/steps/8');
  await upgrade.close();
  const blocked=await b.newContext();await blocked.addInitScript(()=>Object.defineProperty(window,'localStorage',{get(){throw new DOMException('Disabled','SecurityError')}}));
  const privatePage=await blocked.newPage();await privatePage.goto(url+'/lessons/cup/steps/3');await privatePage.getByRole('link',{name:'Next step'}).click();assert.equal(await privatePage.locator('h1').innerText(),'Lower only the front tip');
- console.log('Passed: 47 native pre-JS pages, 96 matching SVGs, six completion proofs, 404/405, QR and booklet endpoints, keyboard focus, 3D keyboard cues, browser Back and unavailable storage.');
+ console.log('Passed: 59 native pre-JS pages, before/after SVG parity, seven completion proofs, 404/405, QR and booklet endpoints, keyboard focus, 3D keyboard cues, browser Back and unavailable storage.');
  }finally{await b.close()}
 })().catch(e=>{console.error(e);process.exit(1)});

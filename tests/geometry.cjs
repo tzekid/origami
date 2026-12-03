@@ -34,3 +34,4 @@ require('./fan-geometry.cjs');
 require('./teller-geometry.cjs');
 console.log(checks+' crease operations checked, plus opening, area and layer-order checks for the puppy, cup and bookmark.');
 require('./house-geometry.cjs');
+require('./swan-geometry.cjs');

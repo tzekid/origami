@@ -154,7 +154,7 @@ async function fallbacks(browser,hosted){
    await p.goto(finish(true,'teller'));assert(await p.locator('.finish-sample img').isVisible());
    assert.equal(await p.getByRole('button',{name:'Explore in 3D'}).count(),0);
    assert.match(await p.locator('.prep-layout').innerText(),/thumbs under the near pair/);
-   await p.goto(file);assert.equal(await p.locator('.static-book article').count(),47);await ctx.close();
+   await p.goto(file);assert.equal(await p.locator('.static-book article').count(),59);await ctx.close();
    console.log(name+' finished-card viewer passed normal exits, camera reset, state, keyboard, fallback and static flow.');
  }finally{await browser.close();}
 }})().catch(e=>{console.error(e);process.exit(1);});

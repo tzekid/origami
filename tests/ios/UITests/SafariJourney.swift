@@ -194,6 +194,28 @@ final class SafariJourney: XCTestCase {
         XCTAssertTrue(web.staticTexts["Try it"].exists)
     }
 
+    func testSwanShapingAndRecovery() throws {
+        continueAfterFailure = false
+        try openCatalog()
+        let web = safari.webViews.firstMatch
+        openCatalogStep("Kite-base swan", "8. Fold back the beak")
+        tap("After");tap("See the beak close up");capture("Swan beak fold before closing the body");tap("See the beak close up")
+        tap("Next step");tap("After");tap("Next step");tap("After")
+        tap("Next step")
+        XCTAssertTrue(web.staticTexts["Raise the neck"].waitForExistence(timeout: 5))
+        tap("After");tap("Before")
+        tap("See which layers open");capture("Open body sides and outside neck");tap("See which layers open")
+        capture("Neck root and tail")
+        tap("Help with this fold");tap("More quick fixes")
+        let example = web.links.matching(NSPredicate(format: "label BEGINSWITH %@", "The whole swan lifts with the neck")).firstMatch
+        XCTAssertTrue(example.waitForExistence(timeout: 5))
+        example.tap();tap("After");tap("Return to my fold")
+        XCTAssertTrue(web.staticTexts["Step 11 of 12"].waitForExistence(timeout: 5))
+        tap("Next step");tap("After");capture("Swan profile")
+        tap("Check finished model")
+        XCTAssertTrue(web.staticTexts["Try it"].waitForExistence(timeout: 5))
+    }
+
     func beginCurrentLesson() {
         let web = safari.webViews.firstMatch
         if !web.links["Begin folding"].waitForExistence(timeout: 2) {
@@ -251,7 +273,10 @@ final class SafariJourney: XCTestCase {
         for _ in 1...7 { tap("Next step") }
         tap("Open pocket");capture("Left roof pocket");tap("After");tap("Next step")
         tap("Open pocket");capture("Right roof pocket");tap("Next step");tap("Check finished model")
+        confirmCompletion();tap("Next lesson");beginCurrentLesson()
+        for _ in 1...11 { tap("Next step") }
+        tap("After");capture("Shaped swan beak");tap("Check finished model")
         confirmCompletion();tap("Back to lessons")
-        XCTAssertTrue(web.staticTexts["6 of 6 complete"].waitForExistence(timeout: 10))
+        XCTAssertTrue(web.staticTexts["7 of 7 complete"].waitForExistence(timeout: 10))
     }
 }
