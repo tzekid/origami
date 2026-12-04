@@ -91,14 +91,16 @@ function referenceGuide(mode,origin){
  const home=mode==='native'?'/':'#home';
  const arrow='<svg class="icon" aria-hidden="true"><use href="#i-back"></use></svg>';
  const returnHref=mode==='native'?'{{ return_url }}':origin?'#lesson/'+origin.id+'/'+origin.n:'';
- const back=returnHref?guideLink(returnHref,'Return to my fold','back return-fold',arrow):'';
+ const returnLabel=mode==='native'?'{{ return_label }}':origin?.n===0?'Return to preparation':'Return to my fold';
+ const back=returnHref?guideLink(returnHref,returnLabel,'back return-fold',arrow):'';
  const heading=(key,title)=>'<h2 id="'+id(key)+'" tabindex="-1">'+title+'</h2>';
  const sections=Object.keys(sectionTitles).map(key=>guideLink(jump(key),sectionTitles[key])).join('');
+ const paperOrigins=mode==='book'?lessons.map(m=>'<a id="book-paper-from-'+m.id+'" class="paper-origin-return" href="#book-lesson-'+m.id+'">Return to '+m.title+' preparation</a>').join(''):'';
  return '<main id="'+(mode==='book'?'book-guide':'content')+'" class="guide wrap reference-guide">'+'<h1 tabindex="-1">Paper guide</h1><nav class="guide-jumps" aria-label="Paper guide sections">'+sections+'</nav>'+
  (mode==='book'?'<p>Use your browser’s Back button to return to the fold you left.</p>':'')+
  '<section>'+heading('fixes','Quick fixes')+'<ul class="lookup-list">'+guideEntries('fixes',mode,origin)+'</ul></section>'+
  '<section>'+heading('moves','Moves')+'<ul class="lookup-list">'+guideEntries('moves',mode,origin)+'</ul></section>'+
  '<section>'+heading('symbols','Symbols')+guideLegend()+'<p>Keep the top of the drawing facing away from you. “Front” is the paper layer facing you.</p></section>'+
- '<section>'+heading('paper','Paper')+'<p>Start with a square about 15 cm across. Use plain paper or start with the lighter side facing up.</p><h3>Only have printer paper?</h3><p>Bring a top corner across until the short top edge lies exactly on the opposite long edge. Crease. Fold the uncovered strip back. Cut or tear along that crease, then open the triangle into a square.</p><h3>Use the player</h3><p>Compare Before and After at your own pace. Use Open pocket on the house to see the middle pose. Each step includes a check and help for a missed fold.</p></section>'+
+ '<section>'+paperOrigins+heading('paper','Paper')+'<p>If you already have square paper, go straight to your lesson. Its preparation tells you which face to start with.</p>'+squarePaperGuide()+'<h3>Use the player</h3><p>Compare Before and After at your own pace. Use Open pocket on the house to see the middle pose. Each step includes a check and help for a missed fold.</p></section>'+
  (mode==='book'?'':'<a class="primary" href="'+home+'">Choose a lesson</a>')+(back?(mode==='native'?'{{?has_origin}}<div class="guide-return">'+back+'</div>{{/has_origin}}':'<div class="guide-return">'+back+'</div>'):'')+'</main>';
 }

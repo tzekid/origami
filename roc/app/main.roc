@@ -55,7 +55,7 @@ guide_path=|origin| if origin.key.is_empty() {"/guide"} else {"/guide?from=${ori
 
 show_guide : Origin -> Web.Response
 show_guide=|origin| {
- body=Guide.render({has_origin:!origin.key.is_empty(),return_url:origin.href,example_suffix:if origin.key.is_empty() {""} else {"&from=${origin.key}"}})
+ body=Guide.render({has_origin:!origin.key.is_empty(),return_url:origin.href,return_label:if origin.key.ends_with(".0") {"Return to preparation"} else {"Return to my fold"},example_suffix:if origin.key.is_empty() {""} else {"&from=${origin.key}"}})
  page_with_guide("Paper guide",body,"guide","",0,guide_path(origin))
 }
 

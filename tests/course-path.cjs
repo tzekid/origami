@@ -48,7 +48,7 @@ async function run(browser, hosted) {
     await link('Begin folding').click();await link('Next step').click();await ready('Make the pocket flap');
     await homeFromFold();const bookmark=await state();
     await p.locator('.course.house').click();await ready('Before you fold');
-    await p.locator('.guide-link').click();await link('Return to my fold').click();await ready('Before you fold');
+    await p.locator('.guide-link').click();await link('Return to preparation').click();await ready('Before you fold');
     assert.deepEqual(await state(),bookmark,'looking at another model must not reorder the active folds');
     await homeFromFold();await cue(link('Resume corner bookmark'),'Step 2 of 6 · Make the pocket flap');
     await link('Resume corner bookmark').click();await ready('Make the pocket flap');

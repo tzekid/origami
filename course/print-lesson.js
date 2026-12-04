@@ -67,7 +67,7 @@ function printLessonSheet(m,group,index,total,packet,series,groups,priorPages=0)
  if(packet){
    const title=first?'<h1>'+m.title+'</h1>':'<div class="model-title">'+m.title+'</div>';
    const pageLabel='Page '+(index+1)+' of '+total;
-   return '<section class="sheet packet"><div class="series"><span>'+m.skill+'</span><span>'+pageLabel+'</span></div>'+title+prep+(first?'<p class="square-paper">Rectangular paper? Fold a short edge onto a long edge, remove the extra strip, then unfold.</p>'+packetKey:'')+steps+proof+'</section>';
+   return '<section class="sheet packet"><div class="series"><span>'+m.skill+'</span><span>'+pageLabel+'</span></div>'+title+prep+(first?'<p class="square-paper">Printer paper? Fold top edge to right edge. Crease at the triangle’s lower edge. Open flat to trim.</p>'+packetKey:'')+steps+proof+'</section>';
  }
  return '<section class="sheet" '+(first?'id="print-'+m.id+'" data-model="'+m.id+'"':'')+'><div class="series">'+series+'</div><h2>'+m.title+'</h2>'+prep+steps+proof+'</section>';
 }

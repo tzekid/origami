@@ -40,11 +40,21 @@ The guide already illustrated cup step 4 and fortune teller step 14. At the poin
 
 **Paper-trial criterion.** Give the learner a cup with both tips folded down in front. Can they restore the result of step 4, with only the front flap down and the rear tip upright, then finish step 5 with a flap on each side? For the teller, start with the triangular face toward the fingers. Can the learner find the four square flaps, enter under their loose inner corners and open the teller in both directions? Record whether they corrected the paper on their own, used the course recheck, or needed another person. A successful link return measures navigation only.
 
-## Next executable batch — prepare a square from ordinary printer paper
+## Included in this preparation batch — make one square
 
-The Paper guide currently describes squaring rectangular paper in words. Trace the existing directions with both A4 and US Letter proportions. Check whether a first-time folder can identify the short edge to move, its matching landmark on the long edge and the exact boundary of the excess strip. If those landmarks are ambiguous, author an original setup diagram and a physical check: the triangle’s two short sides line up and the unfolded square’s opposite corners meet. Verify the setup can be reached from a preparation page and returns to it without changing a saved fold. Keep a supplied-square trial separate from a printer-paper trial.
+The printer-paper route begins in lesson preparation and returns to that same introduction. A learner with a square can begin folding immediately. For a rectangle, turn it to portrait, keep the top-right corner in place and bring the top-left corner down to the right edge. The whole short top edge must lie flush along the right long edge before creasing. The straight base of the folded triangle marks the top of the full-width rectangular strip. Mark that boundary and remove only the strip. Open the retained square and bring the other pair of opposite corners together. Both pairs of edges should meet along their lengths, without a ledge.
 
-**Independent fallback.** While paper and accessibility participants are unavailable, compare printed and script-free directions for the two house pockets. Trace the held wall, lip and resulting eave in grayscale on both sides. Ship a correction if a direction or landmark points to the wrong layer.
+The construction uses the sheet width as the square side. A4 gives a 210 mm square and an 87 mm strip. US Letter gives an 8½ inch square and a 2½ inch strip. The learner can make the fold by matching edges without a ruler. [Sheet dimensions](https://files.support.epson.com/docid/cpd6/cpd60508/source/printers/source/specifications/reference/l121/spex_paper_printer_l121.html)
+
+**Acceptance.** From a preparation page, open the printer-paper directions and use the explicit return. Repeat from a different model while an unrelated fold is in progress. Both returns must restore their respective introductions with the original bookmark and completion marks intact. Check narrow WebKit, keyboard and reduced motion, script-free server links, standalone reading and the generated print editions. In a separate paper trial, record whether a beginner aligns the two named edges before creasing, removes only the strip, and verifies the opened square unaided. Repeat with A4 and US Letter.
+
+On the staged build, 320-pixel Chrome and WebKit followed the preparation link into Paper and back to the same model with JavaScript enabled and disabled. A saved cup fold and an unrelated completion survived. The complete booklet still has 46 pages; the eight packets keep their page counts. Only the first page’s text changed in each PDF, and their existing printed links still reach the same pages. These are geometry, navigation and digital print checks. An unaided paper trial remains open.
+
+## Next executable batch — tell a turnover from a turn on the table
+
+Swan step 4 changes which face is showing; step 9 changes which direction the point faces. The current guide lists specific folds but has no paired comparison of those two moves. Trace both from the existing lesson before adding anything. Check whether a beginner can identify the face that stays up and the point that must move using the words, stills and guide together. If the distinction is missing, use the existing examples to show those two landmarks and return to the exact original step. Check both cases at phone width, by keyboard, without scripts and in print. [Turn the kite over](https://origami.plosca.ru/lessons/swan/steps/4) · [Turn the neck root to the right](https://origami.plosca.ru/lessons/swan/steps/9)
+
+**Independent fallback.** Compare printed and script-free directions for the two house pockets. Trace the held wall, lip and resulting eave in grayscale on both sides. Ship a correction if a direction or landmark points to the wrong layer.
 
 ## Practical parity exit test
 
