@@ -184,4 +184,17 @@ html.orbit-modal-open,html.orbit-modal-open body{overflow:hidden;overscroll-beha
 .square-paper-picture figcaption{font-size:.95rem;line-height:1.4;color:#2d4840}
 .paper-origin-return{display:none}
 .paper-origin-return:target{display:inline-flex;position:sticky;top:3px;z-index:1;align-items:center;min-height:44px;padding:4px 12px;background:#215b4e;color:white;border-radius:5px}
-@media print{.paper-origin-return:target{display:none}.square-paper-stages>li{break-inside:avoid}.square-paper-picture svg{max-width:290px}}
+@media print{
+ .reference-guide .guide-return,.reference-guide>.primary,.paper-origin-return:target{display:none!important}
+ .reference-guide h2[id]:focus{outline:none!important}
+ .reference-guide>section:has(>.square-paper-guide){break-before:page;margin:0;padding-top:3mm}
+ .square-paper-guide{break-inside:avoid;max-width:none}
+ .square-paper-stages{padding:0;margin:3mm 0;counter-reset:paper-step}
+ .square-paper-stages>li{counter-increment:paper-step;display:grid;grid-template-columns:1fr 1fr;grid-template-rows:auto 1fr;gap:2mm 5mm;align-items:start;padding:3mm 0;break-inside:avoid}
+ .square-paper-stages h4{margin:0;font-size:13pt}
+ .square-paper-stages h4::before{content:counter(paper-step) '. '}
+ .square-paper-stages>li>p{grid-area:2/1;margin:0;font:11pt/1.35 Arial,sans-serif}
+ .square-paper-guide .square-paper-picture{grid-area:1/2/3/3;margin:0;padding:2mm}
+ .square-paper-picture svg{max-width:80mm}
+ .square-paper-picture figcaption{font:10.5pt/1.3 Arial,sans-serif;color:#243832}
+}
