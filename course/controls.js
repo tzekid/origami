@@ -45,19 +45,22 @@ document.addEventListener('click',e=>{
  }
 });
 window.addEventListener('pagehide',stop);
-// Read the latest bookmark without navigating or redrawing an active fold.
-window.addEventListener('storage',e=>{if(e.key===key || e.key===null)refreshPath(true);});
-window.addEventListener('focus',()=>refreshPath(true));
-// Some reloaded local files share storage but receive no notification. Refresh
-// an actual resume destination before keyboard, touch or pointer navigation.
-function refreshPathLink(event){
- if(event.target.closest?.('.intro a.primary,.course-list a.course,a.begin-fold,.finish-buttons a[aria-describedby="next-model"]'))refreshPath(true);
-}
-document.addEventListener('focusin',refreshPathLink);
-document.addEventListener('pointerdown',refreshPathLink);
-document.addEventListener('click',refreshPathLink,true);
+// A late bookmark can add a line above a button or card. Keep its hit area
+// still through the press, then resolve the link before its default navigation.
+const pathLinks='.intro a.primary,.course-list a.course,a.begin-fold,a.restart-fold,.finish-buttons a[aria-describedby="next-model"]';
+const pathLink=event=>event.target.closest?.(pathLinks);
+let pressingPath=false;
+function refreshIdlePath(){if(!pressingPath)refreshPath(true);}
+window.addEventListener('storage',e=>{if(e.key===key || e.key===null)refreshIdlePath();});
+window.addEventListener('focus',refreshIdlePath);
+document.addEventListener('pointerdown',e=>{pressingPath=e.button===0 && Boolean(pathLink(e));},true);
+window.addEventListener('pointerup',()=>{pressingPath=false;},true);
+window.addEventListener('blur',()=>{pressingPath=false;});
+document.addEventListener('pointercancel',()=>{pressingPath=false;refreshIdlePath();});
+document.addEventListener('focusin',e=>{if(pathLink(e) && e.target.matches(':focus-visible'))refreshIdlePath();});
+document.addEventListener('click',e=>{if(pathLink(e))refreshPath(true);},true);
 document.addEventListener('visibilitychange',()=>{
- if(!document.hidden)refreshPath(true);
+ if(!document.hidden)refreshIdlePath();
  else if(playing){stop();drawPhase(phase);}
 });
 

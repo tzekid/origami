@@ -174,6 +174,52 @@ async function handoffTabs(browser,hosted) {
   } finally {await context.close();}
 }
 
+async function firstTouch(browser,hosted) {
+  const mark=n=>hosted?new URL('/lessons/mark'+(n?'/steps/'+n:''),base).href:file+'#lesson/mark/'+n;
+  const cup=(n)=>hosted?new URL('/lessons/cup/'+(n===7?'finish':'steps/'+n),base).href:file+'#lesson/cup/'+n;
+  const cases=[
+    {url:mark(0),selector:'.begin-fold',edge:false},
+    {url:cup(7),selector:'.finish-buttons a.primary',edge:true},
+    {url:hosted?base.href:file+'#home',selector:'.course.mark',edge:true}
+  ];
+  for(const entry of cases){
+    const context=await browser.newContext({hasTouch:true,viewport:{width:375,height:720}});
+    try{
+      const reader=await context.newPage(),folder=await context.newPage();
+      if(entry.url===cup(7)){
+        await folder.goto(entry.url);await folder.getByRole('button',{name:'Mark complete'}).click();
+        await folder.getByText('Lesson complete',{exact:true}).waitFor();
+      }
+      await reader.goto(entry.url);await reader.reload();
+      const target=reader.locator(entry.selector);await target.waitFor();
+      // A new cue on the preceding cup card can move the tapped bookmark row.
+      if(entry.selector==='.course.mark')await folder.goto(cup(4));
+      await folder.goto(mark(4));await folder.getByRole('heading',{name:'Lift the right wing'}).waitFor();
+      await folder.waitForFunction(k=>JSON.parse(localStorage.getItem(k)).where.mark===4,key);
+      await reader.bringToFront();await target.scrollIntoViewIfNeeded();
+      await reader.evaluate(selector=>{
+        const trace=[];
+        for(const type of ['pointerdown','pointerup'])window.addEventListener(type,event=>{
+          const link=document.querySelector(selector);
+          trace.push({type,top:link.getBoundingClientRect().top,hit:link.contains(event.target)});
+          sessionStorage.setItem('first-touch',JSON.stringify(trace));
+        },{capture:true,once:true});
+      },entry.selector);
+      const box=await target.boundingBox();
+      // Use the physical coordinates seen before touching, never a locator
+      // retry that could silently compensate for a button moving mid-gesture.
+      await reader.touchscreen.tap(box.x+box.width/2,box.y+(entry.edge?2:box.height/2));
+      await reader.waitForURL(mark(4),{timeout:5000});
+      await reader.getByRole('heading',{name:'Lift the right wing'}).waitFor();
+      const trace=await reader.evaluate(()=>JSON.parse(sessionStorage.getItem('first-touch')));
+      assert.deepEqual(trace.map(e=>e.type),['pointerdown','pointerup']);
+      assert(trace.every(e=>e.hit),entry.selector+' must keep the original touch');
+      assert(Math.abs(trace[1].top-trace[0].top)<=1,entry.selector+' must remain still until release');
+      assert.equal(await folder.evaluate(k=>JSON.parse(localStorage.getItem(k)).where.mark,key),4);
+    }finally{await context.close();}
+  }
+}
+
 async function noJS(browser) {
   const p=await browser.newPage({javaScriptEnabled:false,viewport:{width:320,height:568}});
   try {
@@ -192,7 +238,7 @@ async function noJS(browser) {
 (async()=>{
  for(const [name,engine] of [['Chrome',chromium],['WebKit',webkit]]){
    const browser=await engine.launch(name==='Chrome'?{executablePath:process.env.ORIGAMI_CHROME||'/Applications/Google Chrome.app/Contents/MacOS/Google Chrome'}:{});
-   try{await run(browser,true);await run(browser,false);await twoTabs(browser,true);await twoTabs(browser,false);await handoffTabs(browser,true);await handoffTabs(browser,false);await noJS(browser);console.log(name+' passed course choices, preview-safe exact resume, restart, completion, legacy storage, two-tab resume and script-free routes.');}
+   try{await run(browser,true);await run(browser,false);await twoTabs(browser,true);await twoTabs(browser,false);await handoffTabs(browser,true);await handoffTabs(browser,false);await firstTouch(browser,true);await firstTouch(browser,false);await noJS(browser);console.log(name+' passed course choices, preview-safe exact resume, restart, completion, legacy storage, two-tab resume, first-touch stability and script-free routes.');}
    finally{await browser.close();}
  }
 })().catch(error=>{console.error(error);process.exitCode=1;});
