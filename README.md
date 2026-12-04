@@ -12,6 +12,8 @@ The seventh lesson is a traditional kite-base swan. It introduces matching an en
 
 The eighth lesson is the traditional **Masu box**. Use a thin 20 cm square. The lesson shows each end from the learner’s working position, with a middle still for its corner folds and rim wrap. The final check uses dry paper scraps. The original course text and diagrams draw on the [tactile Masu instructions](https://www.origamiforblinde.dk/en/models/masu.html) and the [Queensland Government’s Sally’s Drawer handout](https://earlychildhood.qld.gov.au/newsResources/Documents/sallys-drawer-masu-box.PDF).
 
+On the [Masu box introduction](https://origami.plosca.ru/lessons/box), select **Inspect box in 3D** on the illustration to examine the finished tray before folding. Drag or use the keyboard to turn it, and pinch or use the zoom buttons for a closer look. Done, Escape or a tap outside returns to the same introduction. The introduction and its still work without JavaScript.
+
 ## Structure
 
 - `course/reference.js` owns the guide entries and generates their reading and print links.
@@ -108,6 +110,8 @@ Run `node tests/depth-geometry.cjs` for the hinge, landing, mirrored panel and o
 Run `node tests/depth-gpu.cjs` to compare the shipping SVG face order with a real WebGL depth buffer in Chromium and WebKit. WebGL is used only by this development test.
 
 ## Fortune teller finish card
+
+On the Masu box preparation page, select **Inspect box in 3D** on the illustration to see the finished box before folding. **Inside**, **Rim** and **Underside** show where the end flaps meet, how high the walls stand and what the folded base looks like. Close the view to return to the same preparation page. Opening it does not start or resume the lesson.
 
 On the last card of the fortune teller, select **Explore in 3D**. The square-flap side starts facing the learner. One dot marks a thumb pocket and two dots mark an index pocket. **Under a flap** brings a marked lip to the front so the learner can follow the arrow into the gap. **Reverse side** shows the four triangular flaps. The on-screen marks are a guide to holding plain paper.
 

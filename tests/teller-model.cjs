@@ -5,7 +5,8 @@ const path = require('node:path');
 const vm = require('node:vm');
 const assert = require('node:assert/strict');
 
-const source = fs.readFileSync(path.join(__dirname, '../course/teller-model.js'), 'utf8');
+const source = ['paper-gl.js', 'teller-model.js'].map(file =>
+  fs.readFileSync(path.join(__dirname, '../course', file), 'utf8')).join('\n');
 const model = vm.runInNewContext(source + '\n;tellerModel');
 const paper = model.makePaper();
 const faces = paper.concat(model.entryGuide(paper));

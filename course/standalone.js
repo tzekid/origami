@@ -59,7 +59,8 @@ function renderRoute({focus=true,confirm=false}={}){
    const section=document.getElementById(id);section.focus({preventScroll:true});section.scrollIntoView();
  }
  if(currentPage==='step'&&motion.matches)drawPhase(0);
- if(currentPage==='finish'&&current.id==='teller')installTellerViewer();
+ if(currentPage==='finish'&&current.id==='teller')installModelViewer(app.querySelector('.finish-sample'),tellerInspection);
+ if(currentPage==='prep'&&current.id==='box')installModelViewer(app.querySelector('.prep-sample'),boxInspection);
  const main=app.querySelector('main');if(main)main.id='content';
 }
 

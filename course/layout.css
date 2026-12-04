@@ -93,8 +93,8 @@ html[data-server]:not(.enhanced) .board:has(.study-mode) .board-top{flex-directi
  .study-cue{margin-block:2px 6px}
 }
 
-/* The whole finished illustration opens the pocket study. */
-.teller .finish-sample:has(.orbit-open)>:is(img,svg){width:100%;height:calc(100% - 34px);position:absolute;inset:0}
+/* The opt-in study uses the whole illustration as a touch target. */
+.prep-sample:has(.orbit-open)>:is(img,svg){width:100%;height:calc(100% - 34px);position:absolute;inset:0}
 .orbit-open{position:absolute;inset:0;display:grid;align-items:end;justify-items:center;padding:0 6px 8px;border:0;background:transparent;color:var(--ink);font:inherit}
 .orbit-open span{display:inline-flex;align-items:center;gap:6px;border:1px solid #678d80;background:#f8faf2;border-radius:20px;padding:3px 12px;font-size:.86rem;font-weight:650}
 .orbit-open .icon{width:18px;height:18px}
@@ -171,3 +171,5 @@ html.orbit-modal-open,html.orbit-modal-open body{overflow:hidden;overscroll-beha
 .next-note strong{margin-right:.4em}
 
 .next-position:not([hidden]){display:block;font-weight:600}
+
+@media print{.orbit-open,.pocket-dialog[open],.pocket-dialog::backdrop{display:none!important}}

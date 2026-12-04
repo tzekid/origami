@@ -75,7 +75,7 @@ catalog = |models| {
 
 intro : Course.Model, U64 -> Web.Response
 intro = |m,total| page(m.title, Intro.render({
- print_pages:m.print_pages, slug:m.slug, title:m.title, order:m.order,total:total.to_str(), intro:m.intro, skill:m.skill,
+ has_box_orbit:m.slug=="box", print_pages:m.print_pages, slug:m.slug, title:m.title, order:m.order,total:total.to_str(), intro:m.intro, skill:m.skill,
  count:m.steps.len().to_str(), prep:m.prep, image:"/assets/${m.slug}.svg",
  begin:Routes.step_path({slug:m.slug,number:1}),
 }),"prep",m.slug,0)

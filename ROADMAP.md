@@ -28,6 +28,8 @@ The original full-sheet geometry follows 293 sampled positions and checks panel 
 
 **Acceptance.** The same square must account for the base and all four walls. The learner can identify the stationary floor, the pair of diagonals that move and where the final flap lies. Include a way back when one corner pops out. Use an opened intermediate still if a flat view conceals the layer order. Check that the PDF keeps each difficult fold with its repair, that existing completions survive the additional model, and that someone who finished all seven can start the box. Confirm on paper whether the result holds its shape and whether the instructions let a beginner fix a failed corner.
 
+The Masu introduction also offers an optional inspection of the finished tray. The shared viewer opens on demand, returns focus to the illustration, and leaves the learner’s saved fold intact. Browser Back and Forward redisplay the previous page without selecting it as a new bookmark. Choosing a numbered fold explicitly records that fold.
+
 ## Next executable batch — recover when the real paper differs
 
 Start with two existing symptoms. If both cup tips came down, step 5 needs a link back to the single front tip at step 4. If the learner’s fingers meet triangular flaps at fortune teller step 15, they need the orientation at step 14. Check both cases against the existing guide before adding links. Follow the repair from a saved fold and return without advancing it. Add a different view only when the current before, opened and after states fail to distinguish the two layers. Test the same landmark in grayscale and with reduced motion.
