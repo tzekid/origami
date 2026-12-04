@@ -41,12 +41,13 @@ function renderRoute({focus=true}={}){
  const m=lessons.find(x=>x.id===(isRef?n:id));current=null;currentIndex=-1;phase=0;
  if(part==='lesson' && m && /^\d+$/.test(n||'') && +n<=m.steps.length+1){
    const num=+n;current=m;currentIndex=num-1;currentPage=num===0?'prep':num===m.steps.length+1?'finish':'step';
-   saved.where[m.id]=num;saved.last=m.id;persist();
+   recordFold(m,num);
    app.innerHTML=num===0?prep(m):num===m.steps.length+1?finish(m):studio(m,num);
  }else if(isRef&&m&&/^[1-9]\d*$/.test(bits[3]||'')&&Number(bits[3])<=m.steps.length){
    const num=Number(bits[3]);current=m;currentIndex=num-1;currentPage='step';
    app.innerHTML=studio(m,num,{section:id,origin:foldOrigin(bits[4])});
  }else {currentPage=part==='guide'?'guide':'home';app.innerHTML=part==='guide'?guide(foldOrigin(n)):home();}
+ refreshPath();
  document.title=(current?current.title+(currentPage==='step'?' · Step '+(currentIndex+1):''):currentPage==='guide'?'Paper guide':'Your first folds')+' | Origami';
  document.body.classList.toggle('at-step',currentPage==='step');
  if(focus){window.scrollTo(0,0);app.querySelector('h1')?.focus({preventScroll:true});}
@@ -60,4 +61,5 @@ function renderRoute({focus=true}={}){
 
 function refreshCompletion(){renderRoute({focus:false});}
 window.addEventListener('hashchange',()=>renderRoute());
+window.addEventListener('pageshow',e=>{if(e.persisted)refreshPath();});
 renderRoute({focus:false});

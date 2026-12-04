@@ -114,3 +114,7 @@ lessons.push(houseLesson);
 function diagramCaption(step,phase){
  return step.captions?.[phase===0?0:phase===1?2:1]||'';
 }
+
+function catalogMeta(model){
+ return model.steps.length+' steps'+(model.catalogPaper?' · '+model.catalogPaper:'');
+}

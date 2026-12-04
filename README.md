@@ -2,6 +2,8 @@
 
 Learn origami with real paper. Open the [live course](https://origami.plosca.ru/). This repository builds the Roc-hosted app, standalone HTML and printable booklet.
 
+The [beginner course roadmap](ROADMAP.md) tracks the learning path, the next model, release checks and paper trials.
+
 ## Paper guide
 
 Eight movement examples and nine common folding problems link to specific lesson steps. The guide remembers the source lesson and position in the address, so looking up another model does not update its progress. A learner can return to their own fold directly, or revisit the same guide section. The hosted guide and examples also work without JavaScript. The offline no-script edition links within the full course and uses browser Back to retrace a lookup. The printable guide is page 2 of the booklet; each entry lists its lesson, step and printed page.

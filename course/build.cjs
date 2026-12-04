@@ -6,7 +6,7 @@ const tellerViewer=read('teller-model.js')+'\n'+read('teller-viewer.js');
 const baseLessons=read('lessons.js');
 const data=baseLessons+'\n'+read('swan-lesson.js'),geo=['fan.js','teller.js','house.js','paper.js','swan.js','depth-scenes.js'].map(read).join('\n'),views=read('depth-panel.js')+'\n'+read('views.js'),ui=[read('state.js'),read('reference.js'),views,read('print-lesson.js'),read('controls.js'),read('depth-controls.js'),tellerViewer,read('standalone.js')].join('\n').replace('__COVER__','data:image/webp;base64,'+fs.readFileSync(path.join(src,'cover.webp')).toString('base64'));
 const env=vm.createContext({});vm.runInContext(data+'\n'+geo,env);
-const {lessons,diagram,diagramCaption,foldDepth,swanArt}=vm.runInContext('({lessons,diagram,diagramCaption,foldDepth,swanArt})',env);
+const {lessons,diagram,diagramCaption,foldDepth,swanArt,catalogMeta}=vm.runInContext('({lessons,diagram,diagramCaption,foldDepth,swanArt,catalogMeta})',env);
 vm.runInContext(read('depth-panel.js'),env);
 const {depthPanel,depthStills}=vm.runInContext('({depthPanel,depthStills})',env);
 const font='@font-face{font-family:Bricolage;src:url(data:font/woff2;base64,'+fs.readFileSync(path.join(src,'heading-latin.woff2')).toString('base64')+') format("woff2");font-weight:200 800;font-style:normal;font-display:swap}';
@@ -27,7 +27,7 @@ vm.runInContext(read('reference.js')+'\n'+legend,env);
 const {referenceGuide,foldReference,earlierFoldLink}=vm.runInContext('({referenceGuide,foldReference,earlierFoldLink})',env);
 vm.runInContext(read('print-lesson.js'),env);
 const {printedStep,lessonPageGroups,printLessonSheet,renderLessonPacket,lessonPacketStyle,bookletStyle}=vm.runInContext('({printedStep,lessonPageGroups,printLessonSheet,renderLessonPacket,lessonPacketStyle,bookletStyle:printStyle+detailPrintStyle})',env);
-const staticBook='<main class="static-book" id="content"><h1>Your first folds</h1><p>Work at your own pace. Keep the paper aligned with the drawing. When the picture has two dots, move the solid dot to the open one. A ring on its own marks where to hold the paper still. A broken travel arrow takes the flap behind the model. Check each result before you continue.</p><a class="book-guide-link" href="#book-fixes" aria-label="Paper guide and quick fixes"><span aria-hidden="true">Paper guide and quick fixes</span></a>'+referenceGuide('book').replace('<main ','<section ').replace('</main>','</section>').replace('<h1 tabindex="-1">Paper guide</h1>','<h2>Paper guide</h2>')+lessons.map(m=>'<section><h2>'+m.title+'</h2><p>'+m.prep+'</p>'+m.steps.map((s,i)=>(printedStep(m,s,i,true).replace('</article>','<a class="book-guide-link" href="#book-fixes" aria-label="More quick fixes"><span aria-hidden="true">More quick fixes</span></a></article>'))).join('')+'<p><b>Try it.</b> '+m.proof+'</p></section>').join('')+'</main>';
+const staticBook='<main class="static-book" id="content"><h1>Your first folds</h1><p>For a four-step warm-up, fold the <a href="#book-lesson-dog">puppy face</a>. To make something you can use, try the <a href="#book-lesson-cup">paper cup</a> or <a href="#book-lesson-mark">corner bookmark</a>.</p><p>Work at your own pace. Keep the paper aligned with the drawing. When the picture has two dots, move the solid dot to the open one. A ring on its own marks where to hold the paper still. A broken travel arrow takes the flap behind the model. Check each result before you continue.</p><a class="book-guide-link" href="#book-fixes" aria-label="Paper guide and quick fixes"><span aria-hidden="true">Paper guide and quick fixes</span></a>'+referenceGuide('book').replace('<main ','<section ').replace('</main>','</section>').replace('<h1 tabindex="-1">Paper guide</h1>','<h2>Paper guide</h2>')+lessons.map(m=>'<section id="book-lesson-'+m.id+'"><h2>'+m.title+'</h2><p>'+m.prep+'</p>'+m.steps.map((s,i)=>(printedStep(m,s,i,true).replace('</article>','<a class="book-guide-link" href="#book-fixes" aria-label="More quick fixes"><span aria-hidden="true">More quick fixes</span></a></article>'))).join('')+'<p><b>Try it.</b> '+m.proof+'</p></section>').join('')+'</main>';
 const header='<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover"><meta name="theme-color" content="#faf9f5"><title>Your first folds | Origami</title>';
 const credits='<!-- Original course text, geometry and diagrams. Bricolage Grotesque licence follows.\n'+read('font-license.txt').replaceAll('--','—')+'\n-->';
 const standalone=header+'<style>'+font+read('layout.css')+'</style></head><body>'+credits+sprites+'<a href="#content" class="skip">Skip to lesson content</a><div id="app"></div><noscript>'+staticBook+'</noscript><script>'+data+'\n'+geo+'\n'+ui+'</script></body></html>';
@@ -75,7 +75,7 @@ fs.writeFileSync(path.join(pub,'first-folds.html'),standalone);
 fs.writeFileSync(path.join(pub,'studio.css'),"@font-face{font-family:Bricolage;src:url('/assets/heading-latin.woff2') format('woff2');font-weight:200 800;font-display:swap}"+read('layout.css'));
 fs.copyFileSync(path.join(src,'cover.webp'),path.join(pub,'cover.webp'));
 fs.copyFileSync(path.join(src,'heading-latin.woff2'),path.join(pub,'heading-latin.woff2'));
-const motionFields=['from','to','first','only','behind','tag','tuck','open','depthStudy','beforeLabel','flip','pockets','reopen','captions','squash'];
+const motionFields=['name','from','to','first','only','behind','tag','tuck','open','depthStudy','beforeLabel','flip','pockets','reopen','captions','squash'];
 const motionModels=lessons.map(({id,title,color,light,steps})=>({id,title,color,light,steps:steps.map(step=>Object.fromEntries(motionFields.filter(k=>k in step).map(k=>[k,step[k]])))}));
 const coordinates=baseLessons.slice(0,baseLessons.indexOf('const lessons ='))+'\n'+baseLessons.slice(baseLessons.indexOf('function diagramCaption('));
 const interactive=[coordinates,'const lessons='+JSON.stringify(motionModels)+';',geo,read('state.js'),read('controls.js'),read('depth-controls.js'),read('hosted.js')].join('\n');
@@ -98,7 +98,8 @@ function rocVal(v){
 }
 const records=lessons.map((m,idx)=>{
  fs.writeFileSync(path.join(pub,m.id+'.svg'),diagram(m,m.steps.length-1,1,{hero:true}));
- return {print_body:renderLessonPacket(m),print_pages:String(lessonPageGroups(m).length),slug:m.id,next_slug:lessons[idx+1]?.id||'',title:m.title,order:String(idx+1),intro:m.intro,skill:m.skill,prep:m.prep,goal:m.goal,proof:m.proof,
+ const next=lessons[idx+1];
+ return {catalog_meta:catalogMeta(m),next_note:next?next.title+' · '+next.skill:'',print_body:renderLessonPacket(m),print_pages:String(lessonPageGroups(m).length),slug:m.id,next_slug:next?.id||'',title:m.title,order:String(idx+1),intro:m.intro,skill:m.skill,prep:m.prep,goal:m.goal,proof:m.proof,
  steps:m.steps.map((s,i)=>{
    const stem=m.id+'-'+(i+1);
    fs.writeFileSync(path.join(pub,stem+'-before.svg'),diagram(m,i,0,{arrows:true}));
@@ -114,5 +115,5 @@ const records=lessons.map((m,idx)=>{
    return {number:i+1,name:s.name,action:s.action,check:s.check,recovery:s.fix,revisit:earlierFoldLink(m,i+1,'native'),before:'/assets/'+stem+'-before.svg',after:'/assets/'+stem+'-after.svg',middle:s.squash?'/assets/'+stem+'-open.svg':'',middle_caption:s.squash?diagramCaption(s,.5):'',before_caption:diagramCaption(s,0),after_caption:diagramCaption(s,1),board_label:s.beforeLabel||(s.open?'Closed cup':'Stripes move'),direction:s.behind?'Fold behind':s.tuck?'Tuck inside':'',aids,depth_study:depthPanel(m,i,true)};
  })};
 });
-const types='Course :: [].{\n\nFold : { number : U64, name : Str, action : Str, check : Str, recovery : Str, revisit : Str, before : Str, after : Str, middle : Str, middle_caption : Str, before_caption : Str, after_caption : Str, board_label : Str, direction : Str, aids : Str, depth_study : Str }\nModel : { print_body : Str, print_pages : Str, next_slug : Str, slug : Str, title : Str, order : Str, intro : Str, skill : Str, prep : Str, goal : Str, proof : Str, steps : List(Fold) }\n\nmodels : List(Model)\nmodels = ';
-fs.writeFileSync(path.join(appDir,'Course.roc'),types+rocVal(records)+'\n}\n');
+const types='Course :: [].{\n\nFold : { number : U64, name : Str, action : Str, check : Str, recovery : Str, revisit : Str, before : Str, after : Str, middle : Str, middle_caption : Str, before_caption : Str, after_caption : Str, board_label : Str, direction : Str, aids : Str, depth_study : Str }\nModel : { catalog_meta : Str, next_note : Str, print_body : Str, print_pages : Str, next_slug : Str, slug : Str, title : Str, order : Str, intro : Str, skill : Str, prep : Str, goal : Str, proof : Str, steps : List(Fold) }\n\nmodels : List(Model)\nmodels = ';
+fs.writeFileSync(path.join(appDir,'Course.roc'),types+rocVal(records)+'\n\nfirst_title : Str\nfirst_title = '+cr(lessons[0].title.toLowerCase())+'\n}\n');

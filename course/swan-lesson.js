@@ -1,5 +1,5 @@
 const swanLesson = {
-  id: 'swan', title: 'Kite-base swan', skill: 'Make a kite base and shape a neck',
+  id: 'swan', title: 'Kite-base swan', catalogPaper: '20 cm square', skill: 'Make a kite base and shape a neck',
   color: '#91B7B6', light: '#FFF5DE',
   intro: 'Make a narrow kite, then give your swan a tall neck and a beak that points forward.',
   prep: 'Use a thin square about 20 cm across so the short beak is easier to handle. Lay it down with a corner pointing toward you. If the faces differ, put the lighter one up.',

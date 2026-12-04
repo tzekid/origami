@@ -45,7 +45,21 @@ document.addEventListener('click',e=>{
  }
 });
 window.addEventListener('pagehide',stop);
-document.addEventListener('visibilitychange',()=>{if(document.hidden&&playing){stop();drawPhase(phase);}});
+// Read the latest bookmark without navigating or redrawing an active fold.
+window.addEventListener('storage',e=>{if(e.key===key || e.key===null)refreshPath(true);});
+window.addEventListener('focus',()=>refreshPath(true));
+// Some reloaded local files share storage but receive no notification. Refresh
+// an actual resume destination before keyboard, touch or pointer navigation.
+function refreshPathLink(event){
+ if(event.target.closest?.('.intro a.primary,.course-list a.course,a.begin-fold,.finish-buttons a[aria-describedby="next-model"]'))refreshPath(true);
+}
+document.addEventListener('focusin',refreshPathLink);
+document.addEventListener('pointerdown',refreshPathLink);
+document.addEventListener('click',refreshPathLink,true);
+document.addEventListener('visibilitychange',()=>{
+ if(!document.hidden)refreshPath(true);
+ else if(playing){stop();drawPhase(phase);}
+});
 
 document.addEventListener('toggle',e=>{
  const panel=e.target;

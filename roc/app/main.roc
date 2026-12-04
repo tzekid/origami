@@ -64,11 +64,11 @@ missing = Web.html(404, "<!doctype html><html lang=\"en\"><meta charset=\"utf-8\
 catalog : Context -> Web.Response
 catalog = |models| {
  rows = models.map(|m| {
-  slug:m.slug, title:m.title, skill:m.skill, count:m.steps.len().to_str(), order:m.order,
+  slug:m.slug, title:m.title, skill:m.skill, meta:m.catalog_meta, order:m.order,
   href:Routes.lesson_path(m), image:"/assets/${m.slug}.svg",
  })
  match models.first() {
-  Ok(first) => page("Your first folds",Catalog.render({ first_link:Routes.lesson_path(first),first_title:first.title,models:rows,total:models.len().to_str() }),"home","",0)
+  Ok(first) => page("Your first folds",Catalog.render({ first_link:Routes.lesson_path(first),first_title:Course.first_title,models:rows,total:models.len().to_str() }),"home","",0)
   Err(_) => missing
  }
 }
@@ -112,7 +112,7 @@ finish : Course.Model -> Web.Response
 finish = |m| {
  has_next = !m.next_slug.is_empty()
  body=Finish.render({
-  print_pages:m.print_pages,has_orbit:m.slug=="teller",slug:m.slug,title:m.title,image:"/assets/${m.slug}.svg",goal:m.goal,proof:m.proof,
+  has_next,next_note:m.next_note,print_pages:m.print_pages,has_orbit:m.slug=="teller",slug:m.slug,title:m.title,image:"/assets/${m.slug}.svg",goal:m.goal,proof:m.proof,
   previous:Routes.step_path({slug:m.slug,number:m.steps.len()}),
   next:if has_next { Routes.lesson_path({slug:m.next_slug}) } else {Routes.home_path},
   next_title:if has_next {"Next lesson"} else {"Back to lessons"},
