@@ -34,14 +34,18 @@ document.addEventListener('click',event=>{
  window.print();
 });
 
-function renderRoute({focus=true}={}){
+function renderRoute({focus=true,confirm=false}={}){
  clearPrintLesson();
  stop();const hash=location.hash.slice(1),[part,id,n]=hash.split('/');
  const bits=hash.split('/'),isRef=part==='example'&&['fixes','moves'].includes(id);
  const m=lessons.find(x=>x.id===(isRef?n:id));current=null;currentIndex=-1;phase=0;
  if(part==='lesson' && m && /^\d+$/.test(n||'') && +n<=m.steps.length+1){
    const num=+n;current=m;currentIndex=num-1;currentPage=num===0?'prep':num===m.steps.length+1?'finish':'step';
-   recordFold(m,num);
+   // A hash history entry keeps its original destination even if another tab advances.
+   if(num>0 && (confirm || history.state?.paperFold!==hash)){
+     recordFold(m,num);
+     try{history.replaceState({...history.state,paperFold:hash},'');}catch{}
+   }
    app.innerHTML=num===0?prep(m):num===m.steps.length+1?finish(m):studio(m,num);
  }else if(isRef&&m&&/^[1-9]\d*$/.test(bits[3]||'')&&Number(bits[3])<=m.steps.length){
    const num=Number(bits[3]);current=m;currentIndex=num-1;currentPage='step';
@@ -59,7 +63,7 @@ function renderRoute({focus=true}={}){
  const main=app.querySelector('main');if(main)main.id='content';
 }
 
-function refreshCompletion(){renderRoute({focus:false});}
+function refreshCompletion(){renderRoute({focus:false,confirm:true});}
 window.addEventListener('hashchange',()=>renderRoute());
 window.addEventListener('pageshow',e=>{if(e.persisted)refreshPath();});
 renderRoute({focus:false});
