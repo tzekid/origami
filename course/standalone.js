@@ -65,6 +65,14 @@ function renderRoute({focus=true,confirm=false}={}){
 }
 
 function refreshCompletion(){renderRoute({focus:false,confirm:true});}
+// Selecting the fold already on screen is explicit, but it produces no hashchange.
+document.addEventListener('click',event=>{
+ const choice=event.target.closest('.step-items a[aria-current="step"]');
+ if(choice && choice.hash===location.hash && event.button===0 && !event.defaultPrevented &&
+    !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey){
+   recordFold(current,currentIndex+1);
+ }
+});
 window.addEventListener('hashchange',()=>renderRoute());
 window.addEventListener('pageshow',e=>{if(e.persisted)refreshPath();});
 renderRoute({focus:false});

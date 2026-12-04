@@ -27,6 +27,13 @@ async function verify(browser, hosted) {
     await reader.reload();
     await reader.waitForLoadState('load');
     assert.deepEqual(await saved(reader),latest);
+    // On the single-file player, this link has the already displayed hash.
+    await reader.getByText('Steps',{exact:true}).click();
+    await reader.getByRole('link',{name:/^4\./}).click();
+    await reader.waitForFunction(()=>JSON.parse(localStorage.getItem('paper-folds.v1'))?.where.cup===4);
+    if(await reader.locator('.step-menu').getAttribute('open')!==null){
+      await reader.getByText('Steps',{exact:true}).click();
+    }
     // Choosing an earlier fold is a deliberate action, and should replace the bookmark.
     await reader.getByText('Steps',{exact:true}).click();
     await reader.getByRole('link',{name:/^3\./}).click();
