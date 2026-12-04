@@ -8,7 +8,7 @@ function drawPhase(value){
    if(caption.textContent!==words)caption.textContent=words;
  }
  const viewLabel=document.querySelector('#view-label');
- const label=phase===0?(current.steps[currentIndex].beforeLabel||(current.steps[currentIndex].open?'Closed cup':'Stripes move')):phase===1?'Result':current.steps[currentIndex].squash?'Open pocket':playing?'In motion':'Mid-fold';
+ const label=phase===0?(current.steps[currentIndex].beforeLabel||(current.steps[currentIndex].open?'Closed cup':'Stripes move')):phase===1?'Result':middlePoseLabel(current.steps[currentIndex])||(playing?'In motion':'Mid-fold');
  if(viewLabel.textContent!==label)viewLabel.textContent=label;
  document.querySelectorAll('[data-view]').forEach(b=>b.setAttribute('aria-pressed',String(Number(b.dataset.view)===phase)));
  const play=document.querySelector('#play');
@@ -66,7 +66,7 @@ document.addEventListener('visibilitychange',()=>{
 
 document.addEventListener('toggle',e=>{
  const panel=e.target;
- if(!panel.matches?.('details.help[open],details.study-fine[open],details.swan-closeup[open]'))return;
+ if(!panel.matches?.('details.help[open],details.study-fine[open],details.fold-closeup[open]'))return;
  const nav=document.querySelector('.step-nav');
  if(!nav||getComputedStyle(nav).position!=='sticky')return;
  const box=panel.getBoundingClientRect(),clearance=nav.getBoundingClientRect().top-10;

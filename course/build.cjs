@@ -4,9 +4,9 @@ fs.mkdirSync(course,{recursive:true});
 const read=file=>fs.readFileSync(path.join(src,file),'utf8');
 const tellerViewer=read('teller-model.js')+'\n'+read('teller-viewer.js');
 const baseLessons=read('lessons.js');
-const data=baseLessons+'\n'+read('swan-lesson.js'),geo=['fan.js','teller.js','house.js','paper.js','swan.js','depth-scenes.js'].map(read).join('\n'),views=read('depth-panel.js')+'\n'+read('views.js'),ui=[read('state.js'),read('reference.js'),views,read('print-lesson.js'),read('controls.js'),read('depth-controls.js'),tellerViewer,read('standalone.js')].join('\n').replace('__COVER__','data:image/webp;base64,'+fs.readFileSync(path.join(src,'cover.webp')).toString('base64'));
+const data=baseLessons+'\n'+read('swan-lesson.js')+'\n'+read('box-lesson.js'),geo=['fan.js','teller.js','house.js','paper.js','swan.js','box.js','depth-scenes.js'].map(read).join('\n'),views=read('depth-panel.js')+'\n'+read('views.js'),ui=[read('state.js'),read('reference.js'),views,read('print-lesson.js'),read('controls.js'),read('depth-controls.js'),tellerViewer,read('standalone.js')].join('\n').replace('__COVER__','data:image/webp;base64,'+fs.readFileSync(path.join(src,'cover.webp')).toString('base64'));
 const env=vm.createContext({});vm.runInContext(data+'\n'+geo,env);
-const {lessons,diagram,diagramCaption,foldDepth,swanArt,catalogMeta}=vm.runInContext('({lessons,diagram,diagramCaption,foldDepth,swanArt,catalogMeta})',env);
+const {lessons,diagram,diagramCaption,foldDepth,swanArt,catalogMeta,middlePoseLabel}=vm.runInContext('({lessons,diagram,diagramCaption,foldDepth,swanArt,catalogMeta,middlePoseLabel})',env);
 vm.runInContext(read('depth-panel.js'),env);
 const {depthPanel,depthStills}=vm.runInContext('({depthPanel,depthStills})',env);
 const font='@font-face{font-family:Bricolage;src:url(data:font/woff2;base64,'+fs.readFileSync(path.join(src,'heading-latin.woff2')).toString('base64')+') format("woff2");font-weight:200 800;font-style:normal;font-display:swap}';
@@ -41,9 +41,10 @@ pages.push('');
 for(const [idx,m] of lessons.entries()){
  const groups=lessonPageGroups(m);
  const series='Lesson '+(idx+1)+' of '+lessons.length+' · '+m.skill;
+ const priorPages=pages.length;
  for(const [index,group] of groups.entries()){
    for(let j=group.start;j<Math.min(group.start+group.count,m.steps.length);j++)printedPage.set(m.id+'.'+(j+1),pages.length+1);
-   pages.push(printLessonSheet(m,group,index,groups.length,false,series));
+   pages.push(printLessonSheet(m,group,index,groups.length,false,series,groups,priorPages));
  }
 }
 const printColumn=(key,title)=>'<section><h2>'+title+'</h2>'+foldReference[key].map(e=>{
@@ -75,8 +76,8 @@ fs.writeFileSync(path.join(pub,'first-folds.html'),standalone);
 fs.writeFileSync(path.join(pub,'studio.css'),"@font-face{font-family:Bricolage;src:url('/assets/heading-latin.woff2') format('woff2');font-weight:200 800;font-display:swap}"+read('layout.css'));
 fs.copyFileSync(path.join(src,'cover.webp'),path.join(pub,'cover.webp'));
 fs.copyFileSync(path.join(src,'heading-latin.woff2'),path.join(pub,'heading-latin.woff2'));
-const motionFields=['name','from','to','first','only','behind','tag','tuck','open','depthStudy','beforeLabel','flip','pockets','reopen','captions','squash'];
-const motionModels=lessons.map(({id,title,color,light,steps})=>({id,title,color,light,steps:steps.map(step=>Object.fromEntries(motionFields.filter(k=>k in step).map(k=>[k,step[k]])))}));
+const motionFields=['name','from','to','first','only','behind','tag','tuck','open','depthStudy','beforeLabel','middleLabel','flip','pockets','reopen','captions','squash'];
+const motionModels=lessons.map(({id,title,color,light,stillsOnly,steps})=>({id,title,color,light,stillsOnly,steps:steps.map(step=>Object.fromEntries(motionFields.filter(k=>k in step).map(k=>[k,step[k]])))}));
 const coordinates=baseLessons.slice(0,baseLessons.indexOf('const lessons ='))+'\n'+baseLessons.slice(baseLessons.indexOf('function diagramCaption('));
 const interactive=[coordinates,'const lessons='+JSON.stringify(motionModels)+';',geo,read('state.js'),read('controls.js'),read('depth-controls.js'),read('hosted.js')].join('\n');
 fs.writeFileSync(path.join(pub,'player.js'),interactive);
@@ -104,16 +105,18 @@ const records=lessons.map((m,idx)=>{
    const stem=m.id+'-'+(i+1);
    fs.writeFileSync(path.join(pub,stem+'-before.svg'),diagram(m,i,0,{arrows:true}));
    fs.writeFileSync(path.join(pub,stem+'-after.svg'),diagram(m,i,1));
-   if(s.squash)fs.writeFileSync(path.join(pub,stem+'-open.svg'),diagram(m,i,.5));
+   const midLabel=middlePoseLabel(s);
+   const middle=midLabel?stem+(s.squash?'-open.svg':'-middle.svg'):'';
+   if(middle)fs.writeFileSync(path.join(pub,middle),diagram(m,i,.5));
    const screen=vm.runInContext('studio(lessons['+idx+'],'+(i+1)+')',env);
-   let aids=m.id==='swan'?vm.runInContext('swanCloseup(lessons['+idx+'],'+i+')',env):'';
+   let aids=vm.runInContext('foldCloseup(lessons['+idx+'],'+i+')',env);
    if(foldDepth.available(m,i)){
      fs.writeFileSync(path.join(pub,stem+'-depth-1-side.svg'),foldDepth.draw(m,i,{pose:1,camera:1}));
      for(const pose of [0,1,2])fs.writeFileSync(path.join(pub,stem+'-depth-'+pose+'.svg'),foldDepth.draw(m,i,{pose,camera:0}));
    }
    if(s.tuck)aids=screen.match(/<div class="inline-pocket">[\s\S]*?<\/div>/)[0];
-   return {number:i+1,name:s.name,action:s.action,check:s.check,recovery:s.fix,revisit:earlierFoldLink(m,i+1,'native'),before:'/assets/'+stem+'-before.svg',after:'/assets/'+stem+'-after.svg',middle:s.squash?'/assets/'+stem+'-open.svg':'',middle_caption:s.squash?diagramCaption(s,.5):'',before_caption:diagramCaption(s,0),after_caption:diagramCaption(s,1),board_label:s.beforeLabel||(s.open?'Closed cup':'Stripes move'),direction:s.behind?'Fold behind':s.tuck?'Tuck inside':'',aids,depth_study:depthPanel(m,i,true)};
+   return {number:i+1,name:s.name,action:s.action,check:s.check,recovery:s.fix,revisit:earlierFoldLink(m,i+1,'native'),before:'/assets/'+stem+'-before.svg',after:'/assets/'+stem+'-after.svg',middle:middle?'/assets/'+middle:'',middle_label:midLabel,middle_caption:middle?diagramCaption(s,.5):'',can_play:!m.stillsOnly&&!middle,before_caption:diagramCaption(s,0),after_caption:diagramCaption(s,1),board_label:s.beforeLabel||(s.open?'Closed cup':'Stripes move'),direction:s.behind?'Fold behind':s.tuck?'Tuck inside':'',aids,depth_study:depthPanel(m,i,true)};
  })};
 });
-const types='Course :: [].{\n\nFold : { number : U64, name : Str, action : Str, check : Str, recovery : Str, revisit : Str, before : Str, after : Str, middle : Str, middle_caption : Str, before_caption : Str, after_caption : Str, board_label : Str, direction : Str, aids : Str, depth_study : Str }\nModel : { catalog_meta : Str, next_note : Str, print_body : Str, print_pages : Str, next_slug : Str, slug : Str, title : Str, order : Str, intro : Str, skill : Str, prep : Str, goal : Str, proof : Str, steps : List(Fold) }\n\nmodels : List(Model)\nmodels = ';
+const types='Course :: [].{\n\nFold : { number : U64, name : Str, action : Str, check : Str, recovery : Str, revisit : Str, before : Str, after : Str, middle : Str, middle_label : Str, middle_caption : Str, can_play : Bool, before_caption : Str, after_caption : Str, board_label : Str, direction : Str, aids : Str, depth_study : Str }\nModel : { catalog_meta : Str, next_note : Str, print_body : Str, print_pages : Str, next_slug : Str, slug : Str, title : Str, order : Str, intro : Str, skill : Str, prep : Str, goal : Str, proof : Str, steps : List(Fold) }\n\nmodels : List(Model)\nmodels = ';
 fs.writeFileSync(path.join(appDir,'Course.roc'),types+rocVal(records)+'\n\nfirst_title : Str\nfirst_title = '+cr(lessons[0].title.toLowerCase())+'\n}\n');

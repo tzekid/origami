@@ -59,7 +59,7 @@ function statesFor(m){
   }
   return states;
 }
-const scenes=Object.fromEntries(lessons.filter(m=>m.id!=='fan'&&m.id!=='teller'&&m.id!=='house'&&m.id!=='swan').map(m=>[m.id,statesFor(m)]));
+const scenes=Object.fromEntries(lessons.filter(m=>m.id!=='fan'&&m.id!=='teller'&&m.id!=='house'&&m.id!=='swan'&&m.id!=='box').map(m=>[m.id,statesFor(m)]));
 const rgb=hex=>[1,3,5].map(i=>parseInt(hex.slice(i,i+2),16));
 function mix(a,b,k){return 'rgb('+rgb(a).map((v,i)=>Math.round(v*(1-k)+rgb(b)[i]*k)).join(',')+')';}
 function pointText(points){return points.map(p=>p.map(n=>n.toFixed(2)).join(',')).join(' ');}
@@ -125,7 +125,12 @@ function cupOpen(k,m){
  out+=line2([160+neck,bottom],[left+15,top+18],'stroke="#326F6C" opacity=".7"');
  return out;
 }
+// Step eight's second view uses the very same pose, seen from the pressing hand.
+function boxOutsideFigure(step){
+ return '<figure class="box-detail" role="presentation">'+boxArt.outsideCorner()+'<figcaption>'+step.outsideCaption+'</figcaption></figure>';
+}
 function diagram(m,index,phase,opts={}){
+ if(m.id==='box')return boxArt.draw(m,index,phase,opts);
  if(m.id==='swan')return swanArt.draw(m,index,phase,opts);
  if(m.id==='house')return houseArt.draw(m,index,phase,opts);
  if(m.id==='fan')return fanArt.draw(m,index,phase,opts);

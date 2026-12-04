@@ -6,19 +6,22 @@ The [beginner course roadmap](ROADMAP.md) tracks the learning path, the next mod
 
 ## Paper guide
 
-Eight movement examples and nine common folding problems link to specific lesson steps. The guide remembers the source lesson and position in the address, so looking up another model does not update its progress. A learner can return to their own fold directly, or revisit the same guide section. The hosted guide and examples also work without JavaScript. The offline no-script edition links within the full course and uses browser Back to retrace a lookup. The printable guide is page 2 of the booklet; each entry lists its lesson, step and printed page.
+Nine movement examples and ten common folding problems link to specific lesson steps. The guide remembers the source lesson and position in the address, so looking up another model does not update its progress. A learner can return to their own fold directly, or revisit the same guide section. The hosted guide and examples also work without JavaScript. The offline no-script edition links within the full course and uses browser Back to retrace a lookup. The printable guide is page 2 of the booklet; each entry lists its lesson, step and printed page.
 
 The seventh lesson is a traditional kite-base swan. It introduces matching an entire sloping edge to a center crease, then shaping a neck while holding the tail still. The last two steps use a side profile. The paper guide covers the kite base, setting the outside fold and three common faults. From the last two steps, a learner can revisit the fold that trapped the neck or beak and return without changing saved progress. Each model keeps its original progress key.
+
+The eighth lesson is the traditional **Masu box**. Use a thin 20 cm square. The lesson shows each end from the learner’s working position, with a middle still for its corner folds and rim wrap. The final check uses dry paper scraps. The original course text and diagrams draw on the [tactile Masu instructions](https://www.origamiforblinde.dk/en/models/masu.html) and the [Queensland Government’s Sally’s Drawer handout](https://earlychildhood.qld.gov.au/newsResources/Documents/sallys-drawer-masu-box.PDF).
 
 ## Structure
 
 - `course/reference.js` owns the guide entries and generates their reading and print links.
 - `course/lessons.js` owns the original text, step order, layer selection, and geometric destinations. `paper.js` constructs the diagrams and creases. `fan.js` models the pleated stack and end-on zigzag. `teller.js` uses the shared fold geometry for the flat steps and models four hinged finger pockets for the opening. The same authored course feeds the Roc server, offline player and booklet.
+- `course/box-lesson.js` and `course/box.js` contain the Masu box instructions and original static SVG poses. To check the authored crease geometry and every generated pose, run `python3 authoring/box/render.py` with NumPy 2.3.5. Pass `--write` to regenerate the diagrams. The learner app uses the checked-in SVG source.
 - `roc/app/main.roc`, `routes.json` and `views/` implement the server-rendered catalog, paper guide, preparations, numbered steps and finish checks. The build creates `Course.roc` plus the native render modules.
 - `course/controls.js` handles diagram playback, pause and still selection. `state.js` keeps progress on the device. `hosted.js` enhances the real pages. `views.js` and `standalone.js` support file-only use.
 - `packaging/` contains the private Wi-Fi launcher and offline QR encoder.
 
-From the introduction or finished-model page, choose **Print this lesson** to preview one model, then choose **Print** or **Open PDF (new tab)**. Each file includes the paper setup, diagram key, steps and checks. The single-file course can print the current model offline. The Mac handoff includes the seven PDFs in **Print a lesson**. Use **Fit** when printing the A4 sheets on US Letter.
+From the introduction or finished-model page, choose **Print this lesson** to preview one model, then choose **Print** or **Open PDF (new tab)**. Each file includes the paper setup, diagram key, steps and checks. The single-file course can print the current model offline. The Mac handoff includes the eight model PDFs in **Print a lesson**. Use **Fit** when printing the A4 sheets on US Letter.
 
 ## Build
 

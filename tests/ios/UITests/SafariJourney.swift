@@ -300,8 +300,13 @@ final class SafariJourney: XCTestCase {
         confirmCompletion();tap("Next lesson");beginCurrentLesson()
         for _ in 1...11 { tap("Next step") }
         tap("After");capture("Shaped swan beak");tap("Check finished model")
+        confirmCompletion();tap("Next lesson");beginCurrentLesson()
+        for _ in 1...7 { tap("Next step") }
+        tap("Corners in");tap("After");tap("Next step");tap("At the rim");tap("Next step")
+        tap("After");tap("Next step");tap("Corners in");tap("Next step");tap("Over the rim")
+        tap("After");capture("Closed masu box");tap("Check finished model")
         confirmCompletion();tap("Back to lessons")
-        XCTAssertTrue(web.staticTexts["7 of 7 complete"].waitForExistence(timeout: 10))
+        XCTAssertTrue(web.staticTexts["8 of 8 complete"].waitForExistence(timeout: 10))
     }
 }
 
@@ -310,7 +315,7 @@ extension SafariJourney {
         continueAfterFailure = false
         try openCatalog()
         let web = safari.webViews.firstMatch
-        let progress = web.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-7] of 7 complete")).firstMatch
+        let progress = web.staticTexts.matching(NSPredicate(format: "label MATCHES %@", "[0-8] of 8 complete")).firstMatch
         XCTAssertTrue(progress.waitForExistence(timeout: 10))
         let completedBefore = try XCTUnwrap(Int(progress.label.prefix(1)))
 
@@ -355,7 +360,7 @@ extension SafariJourney {
         }
 
         tap("All lessons")
-        XCTAssertEqual(progress.label, "\(completedBefore) of 7 complete")
+        XCTAssertEqual(progress.label, "\(completedBefore) of 8 complete")
         openCatalogStep("Puppy face", "4. Shorten the chin")
         tap("Check finished model")
         let alreadyComplete = web.staticTexts["Lesson complete"].waitForExistence(timeout: 2)
@@ -370,6 +375,6 @@ extension SafariJourney {
         capture("Completed puppy after Safari Back")
         tap("All lessons")
         let expected = completedBefore + (alreadyComplete ? 0 : 1)
-        XCTAssertTrue(web.staticTexts["\(expected) of 7 complete"].waitForExistence(timeout: 5))
+        XCTAssertTrue(web.staticTexts["\(expected) of 8 complete"].waitForExistence(timeout: 5))
     }
 }

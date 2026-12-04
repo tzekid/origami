@@ -3,7 +3,7 @@ function packetDiagramRole(step,pose){
  const middle=step.depthStudy==='cup-tip'
    ? 'Hold the lower wall still. The front tip folds over the rim crease and lands on that wall. The rear tip stays upright.'
    : pose?.alternateCue||pose?.cue;
- const frames=[diagramCaption(step,0),middle,diagramCaption(step,1)].filter(Boolean);
+ const frames=[diagramCaption(step,0),middle||(step.middleLabel?diagramCaption(step,.5):''),diagramCaption(step,1)].filter(Boolean);
  // For steps with no separate diagram information, the action and physical check
  // already describe the fold. Preserve only the visible labels in reading order.
  return frames.length?' role="img" aria-label="'+escapeGuideText(frames.join(' '))+'"':' role="presentation"';
@@ -15,8 +15,8 @@ function printedStep(m,s,i,includeStudyStills=false,packet=false,recheck=''){
  const printedPose=!includeStudyStills&&spatial?foldDepth.meta(m,i).poses[1]:null;
  const middle=printedPose
    ? '<div class="middle-frame">'+foldDepth.draw(m,i,{pose:1,camera:0})+'<small>'+printedPose.label+' · angled view</small><p class="diagram-caption">'+printedPose.cue+'</p></div>'
-   : s.squash?'<div class="middle-frame">'+diagram(m,i,.5)+'<small>Open pocket</small><p class="diagram-caption">'+diagramCaption(s,.5)+'</p></div>':'';
- let detail=m.id==='swan'?swanArt.detail(m,i):'';
+   : middlePoseLabel(s)?'<div class="middle-frame">'+diagram(m,i,.5)+'<small>'+middlePoseLabel(s)+'</small><p class="diagram-caption">'+diagramCaption(s,.5)+'</p></div>':'';
+ let detail=s.outsideCaption?boxOutsideFigure(s):m.id==='swan'?swanArt.detail(m,i):'';
  if(packet&&detail){
    // The entire close-up has a visible explanatory caption. Give its drawing
    // no separate stop and keep that caption available as ordinary text.
@@ -35,7 +35,7 @@ const packetKey='<section class="packet-key"><h2>Read the drawings</h2><ul>'+
  '<li>'+keyMark('<path d="M2 10 Q17 1 36 6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-dasharray="4 2"/><path d="M31 2l6 4-7 2" fill="none" stroke="currentColor" stroke-width="1.6"/>')+'A broken arrow takes the flap behind.</li>'+
  '</ul></section>';
 function lessonPageGroups(m){
- const fullPage=i=>foldDepth.available(m,i)||(m.id==='swan' && (i===7||i===10||i===11));
+ const fullPage=i=>m.steps[i]?.middleLabel||foldDepth.available(m,i)||(m.id==='swan' && (i===7||i===10||i===11));
  const groups=[];
  for(let i=0;i<m.steps.length;){
    const count=fullPage(i)||fullPage(i+1)?1:2;
@@ -44,20 +44,21 @@ function lessonPageGroups(m){
  }
  return groups;
 }
-function packetRecheck(model,position,groups){
- const fix=foldReference.fixes.find(entry=>entry.id===model.id&&entry.revisitFrom===position);
- if(!fix)return '';
- const page=groups.findIndex(({start,count})=>fix.n>start&&fix.n<=start+count)+1;
- const label='Recheck step '+fix.n+' on page '+page;
- return '<p class="packet-recheck"><b>'+fix.title+'.</b> <a href="#book-step-'+model.id+'-'+fix.n+'">'+label+'</a>.</p>';
+function printedRechecks(model,position,groups,priorPages){
+ return recheckTargets(model,position).map(fix=>{
+   const page=priorPages+groups.findIndex(({start,count})=>fix.n>start&&fix.n<=start+count)+1;
+   const label='Recheck step '+fix.n+' on page '+page;
+   return '<p class="packet-recheck">'+(fix.title?'<b>'+fix.title+'.</b> ':'')+'<a href="#book-step-'+model.id+'-'+fix.n+'">'+label+'</a>.</p>';
+ }).join('');
 }
-function printLessonSheet(m,group,index,total,packet,series,groups){
+function printLessonSheet(m,group,index,total,packet,series,groups,priorPages=0){
  const {start,count}=group;
  const first=index===0;
  const prep=first?'<p class="prep">'+m.prep+'</p>':'';
  const steps=m.steps.slice(start,start+count).map((s,offset)=>{
    const i=start+offset;
-   return printedStep(m,s,i,false,packet,packet?packetRecheck(m,i+1,groups):'');
+   const rechecks=packet||s.recheckSteps?printedRechecks(m,i+1,groups,priorPages):'';
+   return printedStep(m,s,i,false,packet,rechecks);
  }).join('');
  const finishText=packet?'<p>'+m.goal+'</p><p><b>Try it.</b> '+m.proof+'</p>':'<b>Try it.</b> '+m.proof;
  const proof=start+count>=m.steps.length?'<footer>'+finishText+'</footer>':'';
@@ -72,8 +73,8 @@ function renderLessonPacket(model){
  const groups=lessonPageGroups(model);
  return groups.map((group,index)=>printLessonSheet(model,group,index,groups.length,true,'',groups)).join('');
 }
-const printStyle='@page{size:A4;margin:14mm 16mm}*{box-sizing:border-box}body{margin:0;color:#243839;font:12pt/1.35 Arial,sans-serif}.cover,.sheet{break-after:page}.sheet:last-child{break-after:auto}h1,h2,h3{font-family:Bricolage,Arial,sans-serif;line-height:1.02}h1{font-size:47pt;margin:23pt 0 10pt}h2{font-size:24pt;margin:6pt 0}h3{font-size:16pt;margin:5pt 0}p{margin:4pt 0}.prep{margin-bottom:9pt}.series,small{font-weight:bold;color:#42665a}.cover-art{display:flex;background:#e8ede6;margin:20pt 0;padding:30pt 0}.cover-art svg{flex:1;min-width:0}.cover h2{font-size:18pt;margin-top:18pt}.sheet article{border-top:1px solid #adbbb3;margin-top:9pt;padding-top:7pt;break-inside:avoid}figure{margin:7pt 0;display:flex;background:#eff1eb;padding:3pt;border-radius:6pt}figure>div{flex:1;min-width:0;text-align:center}figure>div>svg,figure>svg{display:block;width:100%;height:108pt}.sheet figure:has(.middle-frame){display:grid;gap:3pt}.sheet figure:has(.middle-frame)>div{display:grid;grid-template-columns:52% 1fr;grid-template-rows:1fr 1fr;column-gap:6pt;align-items:end;text-align:left;border-bottom:1px solid #d5dad3}.sheet figure:has(.middle-frame)>div:last-child{border:0}.sheet figure:has(.middle-frame) svg{grid-row:1/3;height:90pt}.sheet figure:has(.middle-frame) .diagram-caption{align-self:start;padding:0}small{font-size:8pt}.diagram-caption{font:10pt/1.2 Arial,sans-serif;padding:0 4pt}aside{display:flex;align-items:center;gap:9pt;margin:3pt 0}aside div{width:98pt}aside svg{width:98pt;height:40pt}aside span{font-size:9pt}footer{border-left:3pt solid #3f6659;padding:6pt 10pt;background:#e8eee8;margin-top:8pt}a{color:#1c514b}.print-reference h1{font-size:30pt;margin:8pt 0}.print-columns{display:grid;grid-template-columns:1fr 1fr;gap:18pt}.print-columns h2{font-size:19pt}.print-columns h3{font-size:12pt;margin:2pt 0}.print-columns section>div{border-top:1px solid #afbdb5;padding:3pt 0}.print-columns p,.print-columns a{font-size:10pt;line-height:1.28}.print-columns p{margin:2pt 0}';
-const detailPrintStyle='.sheet figure.swan-detail{display:block;padding:7pt}.sheet figure.swan-detail>svg{height:122pt}.swan-detail figcaption{font-size:10pt;line-height:1.35}';
+const printStyle='@page{size:A4;margin:14mm 16mm}*{box-sizing:border-box}body{margin:0;color:#243839;font:12pt/1.35 Arial,sans-serif}.cover,.sheet{break-after:page}.sheet:last-child{break-after:auto}h1,h2,h3{font-family:Bricolage,Arial,sans-serif;line-height:1.02}h1{font-size:47pt;margin:23pt 0 10pt}h2{font-size:24pt;margin:6pt 0}h3{font-size:16pt;margin:5pt 0}p{margin:4pt 0}.prep{margin-bottom:9pt}.series,small{font-weight:bold;color:#42665a}.cover-art{display:flex;background:#e8ede6;margin:20pt 0;padding:30pt 0}.cover-art svg{flex:1;min-width:0}.cover h2{font-size:18pt;margin-top:18pt}.sheet article{border-top:1px solid #adbbb3;margin-top:9pt;padding-top:7pt;break-inside:avoid}figure{margin:7pt 0;display:flex;background:#eff1eb;padding:3pt;border-radius:6pt}figure>div{flex:1;min-width:0;text-align:center}figure>div>svg,figure>svg{display:block;width:100%;height:108pt}.sheet figure:has(.middle-frame){display:grid;gap:3pt}.sheet figure:has(.middle-frame)>div{display:grid;grid-template-columns:52% 1fr;grid-template-rows:1fr 1fr;column-gap:6pt;align-items:end;text-align:left;border-bottom:1px solid #d5dad3}.sheet figure:has(.middle-frame)>div:last-child{border:0}.sheet figure:has(.middle-frame) svg{grid-row:1/3;height:90pt}.sheet figure:has(.middle-frame) .diagram-caption{align-self:start;padding:0}small{font-size:8pt}.diagram-caption{font:10pt/1.2 Arial,sans-serif;padding:0 4pt}aside{display:flex;align-items:center;gap:9pt;margin:3pt 0}aside div{width:98pt}aside svg{width:98pt;height:40pt}aside span{font-size:9pt}footer{border-left:3pt solid #3f6659;padding:6pt 10pt;background:#e8eee8;margin-top:8pt}a{color:#1c514b}.print-reference h1{font-size:30pt;margin:8pt 0}.print-columns{display:grid;grid-template-columns:1fr 1fr;gap:18pt}.print-columns h2{font-size:19pt}.print-columns h3{font-size:12pt;margin:2pt 0}.print-columns section>div{border-top:1px solid #afbdb5;padding:2pt 0;font:10pt/1.2 Arial,sans-serif}.print-columns p,.print-columns a{font-size:10pt;line-height:1.22}.print-columns p{margin:1pt 0}';
+const detailPrintStyle='.sheet figure:is(.swan-detail,.box-detail){display:block;padding:7pt}.sheet figure:is(.swan-detail,.box-detail)>svg{height:122pt}:is(.swan-detail,.box-detail) figcaption{font-size:10pt;line-height:1.35}';
 const packetStyle=`
  .packet .series{display:flex;justify-content:space-between;font-size:10pt}
  .packet h1,.packet .model-title{font:700 24pt/1.05 Bricolage,Arial,sans-serif;margin:5pt 0}
@@ -85,6 +86,12 @@ const packetStyle=`
  .packet:has(.packet-key,footer):has(article+article) figure>div>svg{height:92pt}
  .packet small,.packet aside span{font-size:10pt}
  .sheet.packet figure .middle-frame>svg{height:160pt}
+ @media print{
+   .sheet.packet article:has(.box-detail) .middle-frame>svg{height:122pt}
+   .sheet figure.box-detail{display:grid;grid-template-columns:52% 1fr;gap:7pt;align-items:center}
+   .sheet figure.box-detail>svg{height:106pt}
+ }
+
  .packet aside div,.packet aside svg{width:218pt}
  .packet aside svg{height:60pt}
  .packet footer{break-inside:avoid}

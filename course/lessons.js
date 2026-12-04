@@ -115,6 +115,10 @@ function diagramCaption(step,phase){
  return step.captions?.[phase===0?0:phase===1?2:1]||'';
 }
 
+function middlePoseLabel(step){
+ return step.middleLabel || (step.squash?'Open pocket':'');
+}
+
 function catalogMeta(model){
  return model.steps.length+' steps'+(model.catalogPaper?' · '+model.catalogPaper:'');
 }

@@ -144,16 +144,17 @@ html.orbit-modal-open,html.orbit-modal-open body{overflow:hidden;overscroll-beha
 }
 
 .swan .specimen,.swan .prep-sample{background:#e2eeed}
+.box{--model-pale:#e5eee7}
 
-.swan-closeup{margin:8px 0;color:var(--ink)}
-.swan-closeup summary{min-height:44px;align-content:center;color:var(--accent);font-weight:650}
-.swan-detail{margin:3px 0 10px;padding:8px 10px;background:#eef3ed;border:1px solid #c5d2c9;border-radius:8px}
-.swan-detail>svg{display:block;width:100%;height:auto;max-height:210px}
-.swan-detail figcaption{font-size:.92rem;line-height:1.4;margin-top:5px}
-.static-book figure.swan-detail{display:block}
+.fold-closeup{margin:8px 0;color:var(--ink)}
+.fold-closeup summary{min-height:44px;align-content:center;color:var(--accent);font-weight:650}
+:is(.swan-detail,.box-detail){margin:3px 0 10px;padding:8px 10px;background:#eef3ed;border:1px solid #c5d2c9;border-radius:8px}
+:is(.swan-detail,.box-detail)>svg{display:block;width:100%;height:auto;max-height:210px}
+:is(.swan-detail,.box-detail) figcaption{font-size:.92rem;line-height:1.4;margin-top:5px}
+.static-book figure:is(.swan-detail,.box-detail){display:block}
 @media(max-width:370px){.step-nav{align-items:stretch}}
 @media(max-width:760px){
- html[data-server]:not(.enhanced) .player:has(.help[open],.swan-closeup[open]) .step-nav{position:static}
+ html[data-server]:not(.enhanced) .player:has(.help[open],.fold-closeup[open]) .step-nav{position:static}
 }
 .legend-hold{width:42px;text-align:center;flex:none;color:#294c45;font:600 1.4rem/1 system-ui}
 

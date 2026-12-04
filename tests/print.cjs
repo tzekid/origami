@@ -13,7 +13,10 @@ async function main(){
    async function render(source,destination,tagged){
      await page.goto(pathToFileURL(source).href);
      await page.evaluate(()=>document.fonts.ready);
-     await page.pdf({path:destination,printBackground:true,preferCSSPageSize:true,tagged});
+     const designedPages=await page.locator('body > section').count();
+     const pdf=await page.pdf({path:destination,printBackground:true,preferCSSPageSize:true,tagged});
+     const printedPages=(pdf.toString('latin1').match(/\/Type\s*\/Page\b/g)||[]).length;
+     if(printedPages!==designedPages)throw Error(path.basename(destination)+': expected '+designedPages+' pages, produced '+printedPages);
    }
    await render(input,booklet,false);
    if(packetDir){

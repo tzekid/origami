@@ -37,7 +37,7 @@ async function namedLinks(p,selector){
 }
 async function guideNames(p){
  await namedLinks(p,'.guide-jumps a,.lookup-row,.guide-return a');
- const rows=p.locator('.lookup-row');assert.equal(await rows.count(),17);
+ const rows=p.locator('.lookup-row');assert.equal(await rows.count(),19);
  assert.match(await p.locator('.legend-row').filter({hasText:'Hold ring'}).first().innerText(),/keep this part still/);
  for(const row of await rows.all()){
   const title=await row.locator('strong').innerText(),clue=await row.locator('.lookup-clue').innerText();

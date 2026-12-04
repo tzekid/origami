@@ -5,7 +5,7 @@ const {chromium, webkit} = require(process.env.ORIGAMI_PLAYWRIGHT || 'playwright
 
 const course = new URL(process.env.ORIGAMI_URL || 'http://127.0.0.1:8747');
 const standalone = pathToFileURL(path.resolve(__dirname, '../dist/Origami/Your first folds.html')).href;
-const lessons = {dog: 2, cup: 4, mark: 3, fan: 3, teller: 8, house: 7, swan: 8};
+const lessons = {dog: 2, cup: 4, mark: 3, fan: 3, teller: 8, house: 7, swan: 8, box: 9};
 
 async function checkHosted(browser) {
   const page = await browser.newPage({viewport: {width: 320, height: 568}, reducedMotion: 'reduce'});
@@ -123,7 +123,7 @@ async function checkOffline(browser, name) {
     try {
       await checkHosted(browser);
       await checkOffline(browser, name);
-      console.log(name + ' passed all seven packet links, offline print selections, keyboard and progress checks.');
+      console.log(name + ' passed all eight packet links, offline print selections, keyboard and progress checks.');
     } finally { await browser.close(); }
   }
 })().catch(error => {console.error(error); process.exitCode = 1;});
