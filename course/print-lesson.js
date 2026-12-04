@@ -23,7 +23,7 @@ function printedStep(m,s,i,includeStudyStills=false,packet=false,recheck=''){
    detail=detail.replace('<figure class="swan-detail">','<figure class="swan-detail" role="presentation">');
  }
  const example=detail||(spatial&&includeStudyStills?depthStills(m,i,true):s.tuck?'<aside><div>'+pocketDiagram()+'</div><span>Side view. The dashed tip goes into the pocket.</span></aside>':'');
- return '<article id="book-step-'+m.id+'-'+(i+1)+'"><'+heading+'>'+ (i+1)+'. '+s.name+'</'+heading+'><figure'+(packet?packetDiagramRole(s,printedPose):'')+'><div>'+f+'<small>'+(s.beforeLabel||(s.open?'Closed cup':s.behind?'Fold behind':s.tuck?'Tuck inside':'Fold path'))+'</small>'+(s.captions?'<p class="diagram-caption">'+diagramCaption(s,0)+'</p>':'')+'</div>'+middle+'<div>'+r+'<small>After</small>'+(s.captions?'<p class="diagram-caption">'+diagramCaption(s,1)+'</p>':'')+'</div></figure><p>'+s.action+'</p><p><b>Check.</b> '+s.check+'</p><p><b>If you get stuck.</b> '+s.fix+'</p>'+(includeStudyStills?earlierFoldLink(m,i+1,'book'):recheck)+example+'</article>';
+ return '<article id="book-step-'+m.id+'-'+(i+1)+'"><'+heading+'>'+ (i+1)+'. '+s.name+'</'+heading+'><figure'+(packet?packetDiagramRole(s,printedPose):'')+'><div>'+f+'<small>'+(s.beforeLabel||(s.open?'Closed cup':s.behind?'Fold behind':s.tuck?'Tuck inside':'Fold path'))+'</small>'+(s.captions?'<p class="diagram-caption">'+diagramCaption(s,0)+'</p>':'')+'</div>'+middle+'<div>'+r+'<small>After</small>'+(s.captions?'<p class="diagram-caption">'+diagramCaption(s,1)+'</p>':'')+'</div></figure><p>'+s.action+'</p><p><b>Check.</b> '+s.check+'</p><p><b>If you get stuck.</b> '+s.fix+'</p>'+(includeStudyStills?earlierFoldLink(m,i+1,'book')+readingOnwardLink(m,i+1):recheck)+example+'</article>';
 }
 const keyMark=pathData=>'<svg aria-hidden="true" viewBox="0 0 42 13" width="42" height="13">'+pathData+'</svg>';
 const packetKey='<section class="packet-key"><h2>Read the drawings</h2><ul>'+
@@ -44,12 +44,14 @@ function lessonPageGroups(m){
  }
  return groups;
 }
-function printedRechecks(model,position,groups,priorPages){
- return recheckTargets(model,position).map(fix=>{
-   const page=priorPages+groups.findIndex(({start,count})=>fix.n>start&&fix.n<=start+count)+1;
-   const label='Recheck step '+fix.n+' on page '+page;
-   return '<p class="packet-recheck">'+(fix.title?'<b>'+fix.title+'.</b> ':'')+'<a href="#book-step-'+model.id+'-'+fix.n+'">'+label+'</a>.</p>';
- }).join('');
+function printedRechecks(model,position,groups,priorPages,wholeBook){
+ function link(n,action,title=''){
+   const page=priorPages+groups.findIndex(({start,count})=>n>start&&n<=start+count)+1;
+   return '<p class="packet-recheck">'+(title?'<b>'+title+'.</b> ':'')+'<a href="#book-step-'+model.id+'-'+n+'">'+action+' step '+n+' on page '+page+'</a>.</p>';
+ }
+ const previous=recheckTargets(model,position,wholeBook).map(fix=>link(fix.n,'Recheck',fix.title)).join('');
+ const onward=readingOnwardStep(model,position);
+ return previous+(onward?link(onward,'Continue to'):'');
 }
 function printLessonSheet(m,group,index,total,packet,series,groups,priorPages=0){
  const {start,count}=group;
@@ -57,7 +59,7 @@ function printLessonSheet(m,group,index,total,packet,series,groups,priorPages=0)
  const prep=first?'<p class="prep">'+m.prep+'</p>':'';
  const steps=m.steps.slice(start,start+count).map((s,offset)=>{
    const i=start+offset;
-   const rechecks=packet||s.recheckSteps?printedRechecks(m,i+1,groups,priorPages):'';
+   const rechecks=printedRechecks(m,i+1,groups,priorPages,!packet);
    return printedStep(m,s,i,false,packet,rechecks);
  }).join('');
  const finishText=packet?'<p>'+m.goal+'</p><p><b>Try it.</b> '+m.proof+'</p>':'<b>Try it.</b> '+m.proof;

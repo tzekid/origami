@@ -30,11 +30,19 @@ The original full-sheet geometry follows 293 sampled positions and checks panel 
 
 The Masu introduction also offers an optional inspection of the finished tray. The shared viewer opens on demand, returns focus to the illustration, and leaves the learner’s saved fold intact. Browser Back and Forward redisplay the previous page without selecting it as a new bookmark. Choosing a numbered fold explicitly records that fold.
 
-## Next executable batch — recover when the real paper differs
+## Included in this repair batch — recover at the fold where the symptom appears
 
-Start with two existing symptoms. If both cup tips came down, step 5 needs a link back to the single front tip at step 4. If the learner’s fingers meet triangular flaps at fortune teller step 15, they need the orientation at step 14. Check both cases against the existing guide before adding links. Follow the repair from a saved fold and return without advancing it. Add a different view only when the current before, opened and after states fail to distinguish the two layers. Test the same landmark in grayscale and with reduced motion.
+The guide already illustrated cup step 4 and fortune teller step 14. At the point of difficulty, the previous release offered only the full guide. Cup step 5 now distinguishes a missing upright rear tip from the finished cup with one flap on each outside face. Fortune teller step 15 distinguishes triangular flaps facing the fingers from a slipping finger on the correct square side. Each targeted recheck opens an earlier fold as a read-only example and gives a direct route back to the original fold.
 
-**Independent fallback.** If box geometry or rights are unresolved, work on the existing course. Audit the home-to-repair-to-resume journey with keyboard and at 320 pixels. Inspect a printed cup and house packet for label size, reading order and attached checkpoints. Ship a repair when that audit reproduces a learner-facing defect.
+**Software acceptance.** Start on cup step 5 or fortune teller step 15 with a saved position. Open Help, follow the relevant recheck, inspect its layers and use the explicit return. The URL and bookmark must still identify the original step. Choosing a numbered fold from the step menu must update the bookmark. Exercise both cases with a keyboard, on a narrow phone, in the standalone file and in server-rendered pages with JavaScript off. Inspect the eight individual packets and the full booklet for page breaks, and follow both new printed references to the correct numbered instruction.
+
+**Paper-trial criterion.** Give the learner a cup with both tips folded down in front. Can they restore the result of step 4, with only the front flap down and the rear tip upright, then finish step 5 with a flap on each side? For the teller, start with the triangular face toward the fingers. Can the learner find the four square flaps, enter under their loose inner corners and open the teller in both directions? Record whether they corrected the paper on their own, used the course recheck, or needed another person. A successful link return measures navigation only.
+
+## Next executable batch — prepare a square from ordinary printer paper
+
+The Paper guide currently describes squaring rectangular paper in words. Trace the existing directions with both A4 and US Letter proportions. Check whether a first-time folder can identify the short edge to move, its matching landmark on the long edge and the exact boundary of the excess strip. If those landmarks are ambiguous, author an original setup diagram and a physical check: the triangle’s two short sides line up and the unfolded square’s opposite corners meet. Verify the setup can be reached from a preparation page and returns to it without changing a saved fold. Keep a supplied-square trial separate from a printer-paper trial.
+
+**Independent fallback.** While paper and accessibility participants are unavailable, compare printed and script-free directions for the two house pockets. Trace the held wall, lip and resulting eave in grayscale on both sides. Ship a correction if a direction or landmark points to the wrong layer.
 
 ## Practical parity exit test
 
