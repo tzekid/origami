@@ -19,10 +19,10 @@ async function verify(browser, hosted) {
     await folder.waitForFunction(()=>JSON.parse(localStorage.getItem('paper-folds.v1'))?.where.cup===5);
     const latest=await saved(folder);
     await reader.bringToFront();
-    await reader.goBack();
-    await reader.waitForURL(step(4));
+    await reader.evaluate(()=>setTimeout(()=>history.back(),0));
+    await reader.waitForURL(step(4),{waitUntil:'commit',timeout:15000});
     await reader.getByRole('heading',{name:'Lower only the front tip'}).waitFor();
-    await reader.waitForLoadState('load');
+    if(hosted) await reader.locator('html.enhanced').waitFor({state:'attached'});
     assert.deepEqual(await saved(reader),latest);
     await reader.reload();
     await reader.waitForLoadState('load');
