@@ -70,9 +70,17 @@ In the ordinary Open pocket drawings, the old motion arrow crossed the lower par
 
 The packet uses its own angled view on pages 5 and 6. Its Opening leader points into the mouth, its Hold ring is on the lower wall and its After drawing shows the eave. Both pages were readable in a grayscale A4 rendering. For a paper trial, stop at each open pocket. Ask a learner to point to the raised ridge, show where its free tip will land, and flatten it while holding the lower wall. On the right pocket also check that the first eave stays flat. Record the first attempt and any help separately. Household printing and unaided folding remain open. [House packet](https://origami.plosca.ru/assets/lesson-house.pdf)
 
-## Next executable batch — dismiss the offline Steps menu after choosing the current fold
+## Offline Steps menu — return to the fold on screen
 
-At phone width, opening Steps on House step 9 and selecting step 9 again leaves the menu open in the offline course. The hosted page closes the menu and focuses the step heading. Both editions keep the correct bookmark. Check the same-step selection with keyboard and touch, close the offline menu after an explicit selection, and restore focus to the current fold. Also verify choosing a different step, Escape and passive browser history. No paper trial is needed to verify that interaction.
+In the downloaded course, choosing the current step used to leave Steps open and write the same bookmark again. House step 9 and Cup step 4 reproduced this by touch and keyboard. The current row now closes the menu and focuses the fold heading. It keeps the diagram, any open help, and the current history entry. Escape still closes the menu and returns focus to Steps.
+
+When the saved fold already matches, choosing it again makes no storage write. If a reader has gone Back and another tab has saved a different fold, Back and Forward continue to show their original pages. Deliberately choosing a numbered fold makes that fold the bookmark. Other model positions and completions carry over.
+
+**Release check.** In the actual downloaded file, select Open pocket on House 9, then choose 9 in Steps. Repeat by keyboard on Cup 4 with After selected. Check the focus target, diagram, bookmark and history length. Exercise a different step, direct links, Escape and forward/back navigation after another tab advances. The script-free reading edition should still reach the numbered folds through its chapter links.
+
+## Next executable batch — keep the diagram in view on the hosted current step
+
+On the hosted House 9 and Cup 4 pages, selecting the current numbered link closes Steps and focuses the heading, but the browser loads a new document and returns the diagram to Before. Check the enhanced player’s current-step behavior with Open pocket, After and guided depth. If an in-place selection earns the same behavior as the download, reuse the smallest shared handler. Preserve native links with scripts off and the existing behavior for different steps and genuine history traversal. [House step 9](https://origami.plosca.ru/lessons/house/steps/9) · [Cup step 4](https://origami.plosca.ru/lessons/cup/steps/4)
 
 ## Practical parity exit test
 

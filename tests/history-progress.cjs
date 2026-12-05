@@ -24,6 +24,12 @@ async function verify(browser, hosted) {
     await reader.getByRole('heading',{name:'Lower only the front tip'}).waitFor();
     if(hosted) await reader.locator('html.enhanced').waitFor({state:'attached'});
     assert.deepEqual(await saved(reader),latest);
+    await reader.goForward({waitUntil:'commit'});
+    await reader.getByRole('heading',{name:'Paper guide',exact:true}).waitFor();
+    assert.deepEqual(await saved(reader),latest);
+    await reader.goBack({waitUntil:'commit'});
+    await reader.getByRole('heading',{name:'Lower only the front tip'}).waitFor();
+    assert.deepEqual(await saved(reader),latest);
     await reader.reload();
     await reader.waitForLoadState('load');
     assert.deepEqual(await saved(reader),latest);
@@ -31,19 +37,54 @@ async function verify(browser, hosted) {
     await reader.getByText('Steps',{exact:true}).click();
     await reader.getByRole('link',{name:/^4\./}).click();
     await reader.waitForFunction(()=>JSON.parse(localStorage.getItem('paper-folds.v1'))?.where.cup===4);
-    if(await reader.locator('.step-menu').getAttribute('open')!==null){
-      await reader.getByText('Steps',{exact:true}).click();
-    }
+    await reader.waitForFunction(()=>!document.querySelector('.step-menu').open && document.activeElement===document.querySelector('main h1'));
+    const selected=await saved(reader);
+    assert.deepEqual(selected,{...latest,last:'cup',where:{...latest.where,cup:4}});
     // Choosing an earlier fold is a deliberate action, and should replace the bookmark.
     await reader.getByText('Steps',{exact:true}).click();
     await reader.getByRole('link',{name:/^3\./}).click();
     await reader.waitForFunction(()=>JSON.parse(localStorage.getItem('paper-folds.v1'))?.where.cup===3);
   } finally {await ctx.close();}
 }
+async function verifyOfflineMenu(browser) {
+  const ctx=await browser.newContext({hasTouch:true,viewport:{width:320,height:640},reducedMotion:'reduce'});
+  try {
+    await ctx.addInitScript(()=>{
+      window.progressWrites=0;
+      const write=Storage.prototype.setItem;
+      Storage.prototype.setItem=function(key,value){
+        if(key==='paper-folds.v1')window.progressWrites++;
+        return write.call(this,key,value);
+      };
+    });
+    const page=await ctx.newPage();
+    await page.goto(file+'#home');
+    await page.evaluate(()=>localStorage.setItem('paper-folds.v1',JSON.stringify({where:{cup:5,dog:3},last:'cup',done:['dog']})));
+    for(const [model,step,pose] of [['house',9,'Open pocket'],['cup',4,'After']]){
+      await page.goto(file+'#lesson/'+model+'/'+step);
+      await page.getByRole('button',{name:pose,exact:true}).click();
+      const checkpoint=()=>page.evaluate(()=>({
+        url:location.href,length:history.length,entry:history.state,bookmark:localStorage.getItem('paper-folds.v1'),
+        writes:window.progressWrites,drawing:document.querySelector('#drawing').innerHTML
+      }));
+      const before=await checkpoint();
+      const menu=page.locator('.step-menu'),summary=menu.locator('summary'),choice=menu.locator('[aria-current="step"]');
+      await summary.click();
+      if(model==='house')await choice.tap();
+      else {await choice.focus();await page.keyboard.press('Enter');}
+      assert.equal(await menu.evaluate(el=>el.open),false);
+      assert(await page.locator('main h1').evaluate(el=>el===document.activeElement));
+      assert.deepEqual(await checkpoint(),before);
+      await summary.focus();await page.keyboard.press('Enter');await page.keyboard.press('Escape');
+      assert.equal(await menu.evaluate(el=>el.open),false);
+      assert(await summary.evaluate(el=>el===document.activeElement));
+    }
+  } finally {await ctx.close();}
+}
 (async()=>{
   for(const [name,engine,options] of [['Chrome',chromium,{channel:'chrome',ignoreDefaultArgs:['--disable-back-forward-cache']}],['WebKit',webkit,{}]]){
     const browser=await engine.launch(options);
-    try {for(const hosted of [true,false])await verify(browser,hosted);}
+    try {for(const hosted of [true,false])await verify(browser,hosted);await verifyOfflineMenu(browser);}
     finally {await browser.close();}
     console.log(name+' kept the newer bookmark through history restoration and recorded an explicit fold choice in both editions.');
   }
