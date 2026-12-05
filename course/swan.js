@@ -32,9 +32,10 @@ const swanArt = (() => {
   function planarFold(faces, move, t) {
     if (move.turn) return mapFaces(faces, point => quarterTurn(point,t));
     if (move.flip) {
-      const angle = Math.PI*t;
+      // Start the lift gently so the half-time still shows a tilted sheet.
+      const angle = Math.PI*t*t*(2-t);
       const flipped = mapFaces(faces, ([x,y])=>[x*Math.cos(angle),y,x*Math.sin(angle)]);
-      return t <= .5 ? flipped : flipped.reverse().map(f=>({...f, face: !f.face}));
+      return Math.cos(angle)>=0 ? flipped : flipped.reverse().map(f=>({...f, face: !f.face}));
     }
     if (move.reopen) t = 1-Math.abs(2*t-1);
     if (t===0) return faces;

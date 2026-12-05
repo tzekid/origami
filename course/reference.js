@@ -82,7 +82,7 @@ function guideEntries(section,mode,origin){
   }
   const target=model.title+' · Step '+e.n;
   const fullName=escapeGuideText(e.title+'. '+e.clue+' '+target);
-  return '<li><a class="lookup-row" href="'+escapeGuideText(link)+'" aria-label="'+fullName+'">'+art+'<span aria-hidden="true"><strong>'+escapeGuideText(e.title)+'</strong><span class="lookup-clue">'+escapeGuideText(e.clue)+'</span><span class="lookup-step">'+escapeGuideText(target)+'</span></span></a></li>';
+  return '<li><a class="lookup-row" href="'+escapeGuideText(link)+'" aria-label="'+fullName+'">'+art+'<span aria-hidden="true"><strong>'+escapeGuideText(e.title)+'</strong> <span class="lookup-clue">'+escapeGuideText(e.clue)+'</span> <span class="lookup-step">'+escapeGuideText(target)+'</span></span></a></li>';
  }).join('');
 }
 function referenceGuide(mode,origin){
@@ -99,7 +99,7 @@ function referenceGuide(mode,origin){
  return '<main id="'+(mode==='book'?'book-guide':'content')+'" class="guide wrap reference-guide">'+'<h1 tabindex="-1">Paper guide</h1><nav class="guide-jumps" aria-label="Paper guide sections">'+sections+'</nav>'+
  (mode==='book'?'<p>Use your browser’s Back button to return to the fold you left.</p>':'')+
  '<section>'+heading('fixes','Quick fixes')+'<ul class="lookup-list">'+guideEntries('fixes',mode,origin)+'</ul></section>'+
- '<section>'+heading('moves','Moves')+'<ul class="lookup-list">'+guideEntries('moves',mode,origin)+'</ul></section>'+
+ '<section>'+heading('moves','Moves')+guideLink(jump('turns'),turnLinkLabel,'turn-link')+'<ul class="lookup-list">'+guideEntries('moves',mode,origin)+'</ul>'+turnGuide(mode)+'</section>'+
  '<section>'+heading('symbols','Symbols')+guideLegend()+'<p>Keep the top of the drawing facing away from you. “Front” is the paper layer facing you.</p></section>'+
  '<section>'+paperOrigins+heading('paper','Paper')+'<p>If you already have square paper, go straight to your lesson. Its preparation tells you which face to start with.</p>'+squarePaperGuide()+'<h3>Use the player</h3><p>Compare Before and After at your own pace. Use Open pocket on the house to see the middle pose. Each step includes a check and help for a missed fold.</p></section>'+
  (mode==='book'?'':'<a class="primary" href="'+home+'">Choose a lesson</a>')+(back?(mode==='native'?'{{?has_origin}}<div class="guide-return">'+back+'</div>{{/has_origin}}':'<div class="guide-return">'+back+'</div>'):'')+'</main>';

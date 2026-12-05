@@ -18,3 +18,5 @@
   }
 }
 @media print { .print-tools { display:none; } }
+
+@media screen{.turn-key-screen summary{min-height:44px;align-content:center;color:#24564a;font-weight:650;cursor:pointer}}

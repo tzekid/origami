@@ -96,7 +96,7 @@ show_step = |m,n,section,origin| {
    body=Step.render({
     reading,fixes_link:if reading {"${guide_path(origin)}#fixes"} else {"/guide?from=${m.slug}.${n.to_str()}#fixes"},return_url:origin.href,has_origin:!origin.key.is_empty(),reference_back,section_title:if section=="fixes" {"Quick fixes"} else {"Moves"},
     slug:m.slug, title:m.title,num:n.to_str(),count:m.steps.len().to_str(),name:s.name,action:s.action,check:s.check,
-    recovery:s.recovery,revisit:Html.raw(s.revisit),before:s.before,after:s.after,board_label:s.board_label,direction:s.direction,
+    recovery:s.recovery,revisit:Html.raw(s.revisit),turn_link:Html.raw(s.turn_link),before:s.before,after:s.after,board_label:s.board_label,direction:s.direction,
     has_direction:!s.direction.is_empty(),has_middle:!s.middle.is_empty(),middle_label:s.middle_label,can_play:s.can_play,middle:s.middle,middle_caption:s.middle_caption,has_caption:!s.before_caption.is_empty(),before_caption:s.before_caption,after_caption:s.after_caption,finish_label:"After",
     previous:if n==1 {Routes.lesson_path(m)} else {Routes.step_path({slug:m.slug,number:n-1})},
     next:if last {Routes.finish_path(m)} else {Routes.step_path({slug:m.slug,number:n+1})},

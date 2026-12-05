@@ -55,7 +55,7 @@ function renderRoute({focus=true,confirm=false}={}){
  document.title=(current?current.title+(currentPage==='step'?' · Step '+(currentIndex+1):''):currentPage==='guide'?'Paper guide':'Your first folds')+' | Origami';
  document.body.classList.toggle('at-step',currentPage==='step');
  if(focus){window.scrollTo(0,0);app.querySelector('h1')?.focus({preventScroll:true});}
- if(part==='guide'&&Object.hasOwn(sectionTitles,id)){
+ if(part==='guide'&&(Object.hasOwn(sectionTitles,id)||id==='turns')){
    const section=document.getElementById(id);section.focus({preventScroll:true});section.scrollIntoView();
  }
  if(currentPage==='step'&&motion.matches)drawPhase(0);

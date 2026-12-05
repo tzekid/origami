@@ -50,11 +50,23 @@ The construction uses the sheet width as the square side. A4 gives a 210 mm squa
 
 On the staged build, 320-pixel Chrome and WebKit followed the preparation link into Paper and back to the same model with JavaScript enabled and disabled. A saved cup fold and an unrelated completion survived. The complete booklet still has 46 pages; the eight packets keep their page counts. Only the first page’s text changed in each PDF, and the existing printed links still reach the same pages. Browser printing of the illustrated guide groups its three stages and hides the sticky return bar so it cannot cover a corner or label. These are geometry, navigation and digital print checks. An unaided paper trial remains open.
 
-## Next executable batch — tell a turnover from a turn on the table
+## Turn the swan over or slide it on the table
 
-Swan step 4 changes which face is showing; step 9 changes which direction the point faces. The current guide lists specific folds but has no paired comparison of those two moves. Trace both from the existing lesson before adding anything. Check whether a beginner can identify the face that stays up and the point that must move using the words, stills and guide together. If the distinction is missing, use the existing examples to show those two landmarks and return to the exact original step. Check both cases at phone width, by keyboard, without scripts and in print. [Turn the kite over](https://origami.plosca.ru/lessons/swan/steps/4) · [Turn the neck root to the right](https://origami.plosca.ru/lessons/swan/steps/9)
+Swan steps 4 and 9 used curved arrows for two different actions. Their Before and After stills were accurate. Help at step 4 covered a point facing the wrong way but had no repair for loose seams still facing up. The two examples were five steps apart, and the guide had no comparison. [Turn the kite over](https://origami.plosca.ru/lessons/swan/steps/4) · [Turn the neck root to the right](https://origami.plosca.ru/lessons/swan/steps/9)
 
-**Independent fallback.** Compare printed and script-free directions for the two house pockets. Trace the held wall, lip and resulting eave in grayscale on both sides. Ship a correction if a direction or landmark points to the wrong layer.
+On the kite, lift the whole right side over the left. The loose edges end against the table and the sharp point stays near you. On the folded swan, keep the beak on top and slide the paper a quarter turn. The tail moves from far to left and the straight neck root ends on the right. Neither move makes a crease.
+
+The comparison uses each step’s own Before and After artwork. A separate prediction starts with the tail pointing right. The answer stays closed until the learner checks it. At step 4, the reduced-motion midpoint used to show only a vertical line. It now shows the whole kite partway through the same turnover.
+
+In the Swan packet, compare steps 4 and 9 on pages 2 and 6. The answer to the new prediction is on page 8. The same destinations in the full booklet are pages 31, 35 and 37. The Swan packet still has eight pages and the booklet has 46. [Swan packet](https://origami.plosca.ru/assets/lesson-swan.pdf) · [Paired examples](https://origami.plosca.ru/guide#turns)
+
+**Release check.** From either numbered step, open the comparison, predict the upper face and the position of a point, check the result, and return using the page’s link. Check that the selected fold, other saved positions and completed lessons survive. Follow the same route at phone width, by keyboard, with reduced motion, without scripts and in the standalone file. Inspect the actual Swan packet and booklet pages in grayscale and follow the printed references.
+
+**Paper transfer trial.** On a fortune teller after step 6, ask the learner to turn it over like a page. Before they move it, ask which face will show and where the near point will end. Check that all four loose tips are underneath and that the same point is still near. On a box after step 9, ask for a half turn on the table. The inside should stay up, the locked short wall should come near and the long flap should point away. Record the prediction and the paper result separately, including any prompt. An unaided trial remains open. [Fortune teller step 7](https://origami.plosca.ru/lessons/teller/steps/7) · [Box step 10](https://origami.plosca.ru/lessons/box/steps/10)
+
+## Next executable batch — check both roof pockets in grayscale
+
+The flat-house packet uses separate pages for its left and right roof pockets. A learner moving to the second pocket needs to keep the first eave flat, feel which lower wall to hold, find the upper lip and lower the ridge onto the outside wall edge. Compare pages 5 and 6 against the two script-free lesson pages at phone width. Cover the color key and trace the wall, lip and resulting eave on each side. If the still obscures a landmark or its caption names the wrong layer, correct that instance and repeat the same trace in print and on screen. If both already work, take the pages to the paper trial. [First roof pocket](https://origami.plosca.ru/lessons/house/steps/8) · [Second roof pocket](https://origami.plosca.ru/lessons/house/steps/9) · [House packet](https://origami.plosca.ru/assets/lesson-house.pdf)
 
 ## Practical parity exit test
 

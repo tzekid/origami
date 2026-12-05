@@ -23,7 +23,7 @@ function printedStep(m,s,i,includeStudyStills=false,packet=false,recheck=''){
    detail=detail.replace('<figure class="swan-detail">','<figure class="swan-detail" role="presentation">');
  }
  const example=detail||(spatial&&includeStudyStills?depthStills(m,i,true):s.tuck?'<aside><div>'+pocketDiagram()+'</div><span>Side view. The dashed tip goes into the pocket.</span></aside>':'');
- return '<article id="book-step-'+m.id+'-'+(i+1)+'"><'+heading+'>'+ (i+1)+'. '+s.name+'</'+heading+'><figure'+(packet?packetDiagramRole(s,printedPose):'')+'><div>'+f+'<small>'+(s.beforeLabel||(s.open?'Closed cup':s.behind?'Fold behind':s.tuck?'Tuck inside':'Fold path'))+'</small>'+(s.captions?'<p class="diagram-caption">'+diagramCaption(s,0)+'</p>':'')+'</div>'+middle+'<div>'+r+'<small>After</small>'+(s.captions?'<p class="diagram-caption">'+diagramCaption(s,1)+'</p>':'')+'</div></figure><p>'+s.action+'</p><p><b>Check.</b> '+s.check+'</p><p><b>If you get stuck.</b> '+s.fix+'</p>'+(includeStudyStills?earlierFoldLink(m,i+1,'book')+readingOnwardLink(m,i+1):recheck)+example+'</article>';
+ return '<article id="book-step-'+m.id+'-'+(i+1)+'"><'+heading+'>'+ (i+1)+'. '+s.name+'</'+heading+'><figure'+(packet?packetDiagramRole(s,printedPose):'')+'><div>'+f+'<small>'+(s.beforeLabel||(s.open?'Closed cup':s.behind?'Fold behind':s.tuck?'Tuck inside':'Fold path'))+'</small>'+(s.captions?'<p class="diagram-caption">'+diagramCaption(s,0)+'</p>':'')+'</div>'+middle+'<div>'+r+'<small>After</small>'+(s.captions?'<p class="diagram-caption">'+diagramCaption(s,1)+'</p>':'')+'</div></figure><p>'+s.action+'</p><p><b>Check.</b> '+s.check+'</p><p><b>If you get stuck.</b> '+s.fix+'</p>'+(includeStudyStills?earlierFoldLink(m,i+1,'book')+readingOnwardLink(m,i+1)+turnComparisonLink(m,i+1,'book'):recheck)+example+'</article>';
 }
 const keyMark=pathData=>'<svg aria-hidden="true" viewBox="0 0 42 13" width="42" height="13">'+pathData+'</svg>';
 const packetKey='<section class="packet-key"><h2>Read the drawings</h2><ul>'+
@@ -49,9 +49,18 @@ function printedRechecks(model,position,groups,priorPages,wholeBook){
    const page=priorPages+groups.findIndex(({start,count})=>n>start&&n<=start+count)+1;
    return '<p class="packet-recheck">'+(title?'<b>'+title+'.</b> ':'')+'<a href="#book-step-'+model.id+'-'+n+'">'+action+' step '+n+' on page '+page+'</a>.</p>';
  }
+ let comparison='';
+ if(model.steps[position-1].compareTurn){
+   const other=position===4?9:4;
+   comparison=link(other,'Compare with');
+   if(position===9){
+     const page=priorPages+groups.findIndex(({start,count})=>other>start&&other<=start+count)+1;
+     comparison='<p class="turn-question"><a href="#book-step-swan-4">Compare step 4, p. '+page+'</a>. <b>Predict.</b> Imagine the beak up and tail right. Rotate it in your head ¼ turn clockwise. Which face is up? Where is the tail? <a href="#swan-turn-answer">Check p. '+(priorPages+groups.length)+'</a>.</p>';
+   }
+ }
  const previous=recheckTargets(model,position,wholeBook).map(fix=>link(fix.n,'Recheck',fix.title)).join('');
  const onward=readingOnwardStep(model,position);
- return previous+(onward?link(onward,'Continue to'):'');
+ return comparison+previous+(onward?link(onward,'Continue to'):'');
 }
 function printLessonSheet(m,group,index,total,packet,series,groups,priorPages=0){
  const {start,count}=group;
@@ -63,7 +72,8 @@ function printLessonSheet(m,group,index,total,packet,series,groups,priorPages=0)
    return printedStep(m,s,i,false,packet,rechecks);
  }).join('');
  const finishText=packet?'<p>'+m.goal+'</p><p><b>Try it.</b> '+m.proof+'</p>':'<b>Try it.</b> '+m.proof;
- const proof=start+count>=m.steps.length?'<footer>'+finishText+'</footer>':'';
+ const answer=m.id==='swan'?'<div id="swan-turn-answer"><details class="turn-key-screen"><summary>Check my prediction</summary><p>'+turnAnswer+'</p></details><p class="turn-key-print"><b>Prediction check.</b> '+turnAnswer+'</p></div>':'';
+ const proof=start+count>=m.steps.length?'<footer>'+finishText+'</footer>'+answer:'';
  if(packet){
    const title=first?'<h1>'+m.title+'</h1>':'<div class="model-title">'+m.title+'</div>';
    const pageLabel='Page '+(index+1)+' of '+total;
@@ -75,7 +85,7 @@ function renderLessonPacket(model){
  const groups=lessonPageGroups(model);
  return groups.map((group,index)=>printLessonSheet(model,group,index,groups.length,true,'',groups)).join('');
 }
-const printStyle='@page{size:A4;margin:14mm 16mm}*{box-sizing:border-box}body{margin:0;color:#243839;font:12pt/1.35 Arial,sans-serif}.cover,.sheet{break-after:page}.sheet:last-child{break-after:auto}h1,h2,h3{font-family:Bricolage,Arial,sans-serif;line-height:1.02}h1{font-size:47pt;margin:23pt 0 10pt}h2{font-size:24pt;margin:6pt 0}h3{font-size:16pt;margin:5pt 0}p{margin:4pt 0}.prep{margin-bottom:9pt}.series,small{font-weight:bold;color:#42665a}.cover-art{display:flex;background:#e8ede6;margin:20pt 0;padding:30pt 0}.cover-art svg{flex:1;min-width:0}.cover h2{font-size:18pt;margin-top:18pt}.sheet article{border-top:1px solid #adbbb3;margin-top:9pt;padding-top:7pt;break-inside:avoid}figure{margin:7pt 0;display:flex;background:#eff1eb;padding:3pt;border-radius:6pt}figure>div{flex:1;min-width:0;text-align:center}figure>div>svg,figure>svg{display:block;width:100%;height:108pt}.sheet figure:has(.middle-frame){display:grid;gap:3pt}.sheet figure:has(.middle-frame)>div{display:grid;grid-template-columns:52% 1fr;grid-template-rows:1fr 1fr;column-gap:6pt;align-items:end;text-align:left;border-bottom:1px solid #d5dad3}.sheet figure:has(.middle-frame)>div:last-child{border:0}.sheet figure:has(.middle-frame) svg{grid-row:1/3;height:90pt}.sheet figure:has(.middle-frame) .diagram-caption{align-self:start;padding:0}small{font-size:8pt}.diagram-caption{font:10pt/1.2 Arial,sans-serif;padding:0 4pt}aside{display:flex;align-items:center;gap:9pt;margin:3pt 0}aside div{width:98pt}aside svg{width:98pt;height:40pt}aside span{font-size:9pt}footer{border-left:3pt solid #3f6659;padding:6pt 10pt;background:#e8eee8;margin-top:8pt}a{color:#1c514b}.print-reference h1{font-size:30pt;margin:8pt 0}.print-columns{display:grid;grid-template-columns:1fr 1fr;gap:18pt}.print-columns h2{font-size:19pt}.print-columns h3{font-size:12pt;margin:2pt 0}.print-columns section>div{border-top:1px solid #afbdb5;padding:2pt 0;font:10pt/1.2 Arial,sans-serif}.print-columns p,.print-columns a{font-size:10pt;line-height:1.22}.print-columns p{margin:1pt 0}';
+const printStyle='.turn-key-print{display:none}@media print{.turn-key-screen{display:none!important}.turn-key-print{display:block}}@page{size:A4;margin:14mm 16mm}*{box-sizing:border-box}body{margin:0;color:#243839;font:12pt/1.35 Arial,sans-serif}.cover,.sheet{break-after:page}.sheet:last-child{break-after:auto}h1,h2,h3{font-family:Bricolage,Arial,sans-serif;line-height:1.02}h1{font-size:47pt;margin:23pt 0 10pt}h2{font-size:24pt;margin:6pt 0}h3{font-size:16pt;margin:5pt 0}p{margin:4pt 0}.prep{margin-bottom:9pt}.series,small{font-weight:bold;color:#42665a}.cover-art{display:flex;background:#e8ede6;margin:20pt 0;padding:30pt 0}.cover-art svg{flex:1;min-width:0}.cover h2{font-size:18pt;margin-top:18pt}.sheet article{border-top:1px solid #adbbb3;margin-top:9pt;padding-top:7pt;break-inside:avoid}figure{margin:7pt 0;display:flex;background:#eff1eb;padding:3pt;border-radius:6pt}figure>div{flex:1;min-width:0;text-align:center}figure>div>svg,figure>svg{display:block;width:100%;height:108pt}.sheet figure:has(.middle-frame){display:grid;gap:3pt}.sheet figure:has(.middle-frame)>div{display:grid;grid-template-columns:52% 1fr;grid-template-rows:1fr 1fr;column-gap:6pt;align-items:end;text-align:left;border-bottom:1px solid #d5dad3}.sheet figure:has(.middle-frame)>div:last-child{border:0}.sheet figure:has(.middle-frame) svg{grid-row:1/3;height:90pt}.sheet figure:has(.middle-frame) .diagram-caption{align-self:start;padding:0}small{font-size:8pt}.diagram-caption{font:10pt/1.2 Arial,sans-serif;padding:0 4pt}aside{display:flex;align-items:center;gap:9pt;margin:3pt 0}aside div{width:98pt}aside svg{width:98pt;height:40pt}aside span{font-size:9pt}footer{border-left:3pt solid #3f6659;padding:6pt 10pt;background:#e8eee8;margin-top:8pt}a{color:#1c514b}.print-reference h1{font-size:30pt;margin:8pt 0}.print-columns{display:grid;grid-template-columns:1fr 1fr;gap:18pt}.print-columns h2{font-size:19pt}.print-columns h3{font-size:12pt;margin:2pt 0}.print-columns section>div{border-top:1px solid #afbdb5;padding:2pt 0;font:10pt/1.2 Arial,sans-serif}.print-columns p,.print-columns a{font-size:10pt;line-height:1.22}.print-columns p{margin:1pt 0}';
 const detailPrintStyle='.sheet figure:is(.swan-detail,.box-detail){display:block;padding:7pt}.sheet figure:is(.swan-detail,.box-detail)>svg{height:122pt}:is(.swan-detail,.box-detail) figcaption{font-size:10pt;line-height:1.35}';
 const packetStyle=`
  .packet .series{display:flex;justify-content:space-between;font-size:10pt}

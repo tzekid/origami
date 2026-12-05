@@ -25,11 +25,11 @@ const swanLesson = {
       fix: 'If the edges overlap or leave a gap, lift the right flap. Keep the near tip still as you line up its edge again.',
       captions: ['Leave the first flap in place.', 'Bring the loose edge to its partner.', 'The long point of the kite faces you.']
     }, {
-      name: 'Turn the kite over', beforeLabel: 'Turn the whole kite',
-      action: 'Hold the flaps against the paper. Lift the right side over the left like turning a page. Keep the long point nearest you.',
+      name: 'Turn the kite over', compareTurn: true, beforeLabel: 'Turn the whole kite',
+      action: 'Steady the long point nearest you. Hold the loose flaps against the paper and lift the right side over the left like turning a page. Keep the near point in place.',
       check: 'The two loose edges are against the table. You can still feel the long center crease on the face now showing.',
-      fix: 'If the wide end is near you, turn the kite on the table until its long sharp point faces you.',
-      captions: ['Take the whole kite.', 'Turn it over from side to side.', 'The smooth face is up. The point nearest you has stayed nearest.']
+      fix: 'If the loose flap edges still face up, hold them together and turn the whole kite over from right to left. With the smooth face up, slide the kite around if needed until its long sharp point faces you.',
+      captions: ['Take the whole kite.', 'Hold the flaps together as the right side lifts. Keep the long point nearest you.', 'The smooth face is up. The point nearest you has stayed nearest.']
     }, {
       name: 'Narrow the left side', beforeLabel: 'Move the full left edge',
       action: 'Hold the near point. Bring the long sloping left edge to the center crease. Lift all the layers along that edge together.',
@@ -55,10 +55,10 @@ const swanLesson = {
       fix: 'If the tail bends too, undo this fold. Separate the narrow neck from the tail and take just the end of the neck.',
       captions: ['Stripes mark just the tip of the narrow flap.', 'Keep the wider tail underneath flat.', 'A short doubled-back tip lies on the neck.']
     }, {
-      name: 'Turn the neck root to the right', beforeLabel: 'Turn on the table',
+      name: 'Turn the neck root to the right', compareTurn: true, beforeLabel: 'Turn on the table',
       action: 'Slide the whole model around on the table, a quarter turn counterclockwise. Keep the beak on top. The broad tail that pointed away from you now points left.',
       check: 'The short straight fold at the neck root is on the right. The small folded beak is on top. Its loose tip points right toward the neck root.',
-      fix: 'If the neck root is on the left, turn the paper until the pointed tail faces left. If the beak is underneath, turn the paper face up again.',
+      fix: 'If the beak is underneath, turn the whole model over so the beak faces up. Keep it on top while you slide the paper around until the tail points left and the neck root is on the right.',
       captions: ['Start with the tail pointing away.', 'Slide the paper around on the table.', 'The tail is on the left. The neck root is on the right.']
     }, {
       name: 'Close the body', beforeLabel: 'Fold the far half behind',
