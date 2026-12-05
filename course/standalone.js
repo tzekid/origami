@@ -65,19 +65,6 @@ function renderRoute({focus=true,confirm=false}={}){
 }
 
 function refreshCompletion(){renderRoute({focus:false,confirm:true});}
-// The current numbered row selects the fold without navigating or rebuilding its diagram.
-document.addEventListener('click',event=>{
- const choice=event.target.closest('.step-items a[aria-current="step"]');
- if(!choice || event.button!==0 || event.defaultPrevented ||
-    event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)return;
- event.preventDefault();
- choice.closest('details').open=false;
- app.querySelector('main h1').focus();
- // Another tab may have changed the bookmark since this fold was displayed.
- const latest=readProgress()||saved;
- const position=currentIndex+1;
- if(latest.last!==current.id || Number(latest.where[current.id])!==position)recordFold(current,position);
-});
 window.addEventListener('hashchange',()=>renderRoute());
 window.addEventListener('pageshow',e=>{if(e.persisted)refreshPath();});
 renderRoute({focus:false});

@@ -74,6 +74,22 @@ document.addEventListener('toggle',e=>{
  if(offset>0)window.scrollBy({top:offset,behavior:'instant'});
 },true);
 
+// The current numbered row selects the fold without navigating or rebuilding its diagram.
+document.addEventListener('click',event=>{
+ const choice=event.target.closest('.step-menu .step-items a[aria-current="step"]');
+ if(!choice || event.button!==0 || event.defaultPrevented ||
+    event.altKey || event.ctrlKey || event.metaKey || event.shiftKey)return;
+ const position=currentIndex+1;
+ if(choice.getAttribute('href')!==modelPath(current,position) || choice.hasAttribute('download') ||
+    (choice.target && choice.target!=='_self'))return;
+ event.preventDefault();
+ choice.closest('details').open=false;
+ app.querySelector('main h1').focus();
+ // Another tab may have changed the bookmark since this fold was displayed.
+ const latest=readProgress()||saved;
+ if(latest.last!==current.id || Number(latest.where[current.id])!==position)recordFold(current,position);
+});
+
 document.addEventListener('keydown',event=>{
  if(event.key!=='Escape')return;
  const menu=document.querySelector('.step-menu[open]');

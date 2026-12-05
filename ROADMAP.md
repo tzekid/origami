@@ -78,9 +78,15 @@ When the saved fold already matches, choosing it again makes no storage write. I
 
 **Release check.** In the actual downloaded file, select Open pocket on House 9, then choose 9 in Steps. Repeat by keyboard on Cup 4 with After selected. Check the focus target, diagram, bookmark and history length. Exercise a different step, direct links, Escape and forward/back navigation after another tab advances. The script-free reading edition should still reach the numbered folds through its chapter links.
 
-## Next executable batch — keep the diagram in view on the hosted current step
+## Hosted Steps menu — keep the fold in view
 
-On the hosted House 9 and Cup 4 pages, selecting the current numbered link closes Steps and focuses the heading, but the browser loads a new document and returns the diagram to Before. Check the enhanced player’s current-step behavior with Open pocket, After and guided depth. If an in-place selection earns the same behavior as the download, reuse the smallest shared handler. Preserve native links with scripts off and the existing behavior for different steps and genuine history traversal. [House step 9](https://origami.plosca.ru/lessons/house/steps/9) · [Cup step 4](https://origami.plosca.ru/lessons/cup/steps/4)
+On the hosted pages, selecting the current numbered row used to load a fresh document at the same URL. The history length stayed the same, but House step 9 lost Open pocket or its guided camera, fold stage and open Help. Cup step 4 returned from After to Before. Both editions now use the same in-place selection. Choosing the current row closes Steps and focuses the fold heading. If another tab has advanced, passive Back and Forward retain the newer bookmark until the learner deliberately chooses a fold.
+
+**Release check.** Select Open pocket on House 9. Repeat with Guided 3D, Check the ridge, Flat roof and Help open. On Cup 4, use Enter on the current row with After selected. Check that the original document and lesson node survive, that the heading has focus and that a matching bookmark gets zero writes. With a stale bookmark, an explicit choice saves the visible step once. Repeat on the phone-width hosted player and the downloaded course. Verify that other numbered links and new-tab choices keep their normal behavior, and that script-free navigation still reaches the requested folds. [House step 9](https://origami.plosca.ru/lessons/house/steps/9) · [Cup step 4](https://origami.plosca.ru/lessons/cup/steps/4)
+
+## Next executable batch — link the swan repairs in the full booklet
+
+The Swan packet links its trapped-neck repair on page 7 back to step 10, and its buried-beak repair on page 8 back to step 8. The full booklet includes the same folds on pages 36 and 37 but omits those two inline links. Use the existing repair references to direct a reader from page 36 to page 35 and from page 37 to page 34. Verify the printed page numbers and PDF destinations, then inspect the affected pages at print size before publishing. The 46-page booklet and the eight individual packet layouts should still fit. [Swan packet](https://origami.plosca.ru/assets/lesson-swan.pdf) · [Full booklet](https://origami.plosca.ru/assets/booklet.pdf)
 
 ## Practical parity exit test
 
