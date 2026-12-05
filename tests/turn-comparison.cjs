@@ -8,6 +8,9 @@ const label = 'Compare turning over and rotating';
 const step = (hosted,id,n)=>hosted?new URL(`/lessons/${id}/steps/${n}`,base).href:`${file}#lesson/${id}/${n}`;
 const state = p=>p.evaluate(()=>localStorage.getItem('paper-folds.v1'));
 async function predict(p){
+  // The standalone hash changes before its renderer replaces the previous
+  // guide. Wait for the new section to receive focus before opening its key.
+  if(p.url().includes('#guide/turns/'))await p.waitForFunction(()=>document.activeElement?.id==='turns');
   const comparison=p.locator('.turn-guide');
   assert.equal(await comparison.locator('.turn-pair svg').count(),4);
   assert.match(await comparison.innerText(),/tail pointing to your right/);
