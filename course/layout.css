@@ -185,7 +185,7 @@ html.orbit-modal-open,html.orbit-modal-open body{overflow:hidden;overscroll-beha
 .paper-origin-return{display:none}
 .paper-origin-return:target{display:inline-flex;position:sticky;top:3px;z-index:1;align-items:center;min-height:44px;padding:4px 12px;background:#215b4e;color:white;border-radius:5px}
 @media print{
- .reference-guide .guide-return,.reference-guide>.primary,.paper-origin-return:target{display:none!important}
+ .skip,.reference-guide .guide-return,.reference-guide>.primary,.paper-origin-return:target{display:none!important}
  .reference-guide h2[id]:focus{outline:none!important}
  .reference-guide>section:has(>.square-paper-guide){break-before:page;margin:0;padding-top:3mm}
  .square-paper-guide{break-inside:avoid;max-width:none}
