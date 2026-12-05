@@ -61,14 +61,12 @@ const houseArt=(()=>{
     s+='<path d="'+lipPath+' Q '+shade.join(' ')+' '+p0.join(' ')+' Z" fill="'+m.color+'" opacity=".32"/></g>';
     const held=project([sign*.31,.26,0],v);
     for(const [color,width] of [['white',4.2],['#315650',2]])s+='<circle cx="'+held[0]+'" cy="'+held[1]+'" r="7" stroke="'+color+'" stroke-width="'+width+'" fill="none"/>';
-    const fraction=.67;
-    const raised=project([outer,-.5+.4*fraction,.3*fraction],v);
-    const yLand=-.5+.5*fraction;
-    const landing=project([outer,yLand,0],v);
-    s+='<g data-wall-target="'+sign+'">'+edge([outer,yLand],[outer,.25],v,'stroke="white" stroke-width="5"')+
-       edge([outer,yLand],[outer,.25],v,'stroke="#294E4B" stroke-width="2.4" stroke-dasharray="3 2"')+
-       edge([outer-.055,yLand],[outer+.055,yLand],v,'stroke="#294E4B" stroke-width="2.4"')+'</g>';
-    s+=arrow(raised,landing,[raised[0]+sign*9,(raised[1]+landing[1])/2]);
+    // Lower the free end of the ridge onto the top outside corner of the held wall.
+    const wallCorner=[outer,0],landing=project(wallCorner,v);
+    s+='<g data-wall-target="'+sign+'">'+edge(wallCorner,[outer,.25],v,'stroke="white" stroke-width="5"')+
+       edge(wallCorner,[outer,.25],v,'stroke="#294E4B" stroke-width="2.4" stroke-dasharray="3 2"')+
+       edge([outer-.055,0],[outer+.055,0],v,'stroke="#294E4B" stroke-width="2.4"')+'</g>';
+    s+=arrow(p1,landing,[p1[0]+sign*9,(p1[1]+landing[1])/2]);
     return s;
   }
   function working(m,v,left,right){

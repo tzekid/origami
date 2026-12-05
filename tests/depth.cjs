@@ -24,6 +24,18 @@ async function inspect(page,hosted,id,n,width,engine) {
  const labelBox=await phaseLabel.boundingBox(), modeBox=await host.locator('.study-mode').boundingBox();
  assert(labelBox.width>10 && labelBox.height>10 && labelBox.x+labelBox.width<=modeBox.x,'2D movement legend must be legible beside the switch');
  const before=await storage(page);
+ if(id==='house'){
+   await page.getByRole('button',{name:'Open pocket',exact:true}).click();
+   const distances=await page.locator('#drawing svg').evaluate(svg=>{
+     const mark=svg.querySelector('[data-wall-target]');
+     const ridge=svg.querySelector('path[stroke="#5B453B"]');
+     const arrow=mark.nextElementSibling;
+     const tip=ridge.getPointAtLength(ridge.getTotalLength()),start=arrow.getPointAtLength(0);
+     const end=arrow.getPointAtLength(arrow.getTotalLength()),corner=mark.firstElementChild.getPointAtLength(0);
+     return [Math.hypot(start.x-tip.x,start.y-tip.y),Math.hypot(end.x-corner.x,end.y-corner.y)];
+   });
+   assert(distances.every(d=>d<.01),'The arrow must run from the free ridge tip to the marked wall corner.');
+ }
  const startingPhase=id==='cup' && width===320?'Mid-fold':id==='house' && n===9?'Open pocket':'After';
  const phaseControl=page.getByRole('button',{name:startingPhase,exact:true});
  await phaseControl.click();
