@@ -43,10 +43,10 @@ function guideLink(href,label,classes='',iconMarkup=''){
  const words=escapeGuideText(label);
  return '<a'+(classes?' class="'+classes+'"':'')+' href="'+escapeGuideText(href)+'" aria-label="'+words+'">'+iconMarkup+'<span aria-hidden="true">'+words+'</span></a>';
 }
-function recheckTargets(model,position,wholeBook=false){
+function recheckTargets(model,position){
  const targets=model.steps[position-1]?.recheckSteps;
  if(targets)return targets.map(n=>({n,title:''}));
- return foldReference.fixes.filter(e=>e.id===model.id&&e.revisitFrom===position&&(!wholeBook||e.bookRepair));
+ return foldReference.fixes.filter(e=>e.id===model.id&&e.revisitFrom===position);
 }
 function earlierFoldLink(model,position,edition){
  const origin=model.id+'.'+position;

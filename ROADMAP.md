@@ -84,9 +84,15 @@ On the hosted pages, selecting the current numbered row used to load a fresh doc
 
 **Release check.** Select Open pocket on House 9. Repeat with Guided 3D, Check the ridge, Flat roof and Help open. On Cup 4, use Enter on the current row with After selected. Check that the original document and lesson node survive, that the heading has focus and that a matching bookmark gets zero writes. With a stale bookmark, an explicit choice saves the visible step once. Repeat on the phone-width hosted player and the downloaded course. Verify that other numbered links and new-tab choices keep their normal behavior, and that script-free navigation still reaches the requested folds. [House step 9](https://origami.plosca.ru/lessons/house/steps/9) · [Cup step 4](https://origami.plosca.ru/lessons/cup/steps/4)
 
-## Next executable batch — link the swan repairs in the full booklet
+## Swan repairs in the full booklet
 
-The Swan packet links its trapped-neck repair on page 7 back to step 10, and its buried-beak repair on page 8 back to step 8. The full booklet includes the same folds on pages 36 and 37 but omits those two inline links. Use the existing repair references to direct a reader from page 36 to page 35 and from page 37 to page 34. Verify the printed page numbers and PDF destinations, then inspect the affected pages at print size before publishing. The 46-page booklet and the eight individual packet layouts should still fit. [Swan packet](https://origami.plosca.ru/assets/lesson-swan.pdf) · [Full booklet](https://origami.plosca.ru/assets/booklet.pdf)
+At step 11, “The neck is caught inside the body” now links from sheet 36 to step 10, *Close the body*, on sheet 35. At step 12, “The beak is trapped or points toward the tail” links from sheet 37 to step 8, *Fold back the beak*, on sheet 34. The booklet uses the packet’s existing repair descriptions and step anchors. The common exporter calculates each edition’s page number from its own sheets. The eight-page Swan packet has the same repairs on pages 7 and 8, pointing to pages 6 and 5. [Full booklet](https://origami.plosca.ru/assets/booklet.pdf#page=36) · [Swan packet](https://origami.plosca.ru/assets/lesson-swan.pdf#page=7)
+
+**Release check.** In both PDFs, follow the underlined repair label and confirm the numbered heading at the landing position. In the full booklet, step 10 starts below step 9 on the same sheet. Check the link rectangles against the printed words, retain the earlier PDF destinations, and compare the other sheets and packets at print scale. The full booklet has 46 sheets, counting the cover as sheet 1.
+
+## Next executable batch — page numbers for the printed booklet
+
+The booklet’s index and inline repairs cite sheet numbers. The viewer shows those numbers, but the printed lesson sheets have no running page number. On a loose printed sheet the learner can identify the fold by its numbered heading, but must count sheets to use an absolute page reference. Try a small page number in the full booklet’s existing margin. Verify continuous numbering against the PDF page order, check every existing destination, and retain the 46-sheet layout. The individual packets already print their own page numbers. A separate observed trial is still needed to learn whether a beginner can correct a trapped neck or buried beak using the instructions alone.
 
 ## Practical parity exit test
 

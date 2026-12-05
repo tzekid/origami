@@ -44,7 +44,7 @@ function lessonPageGroups(m){
  }
  return groups;
 }
-function printedRechecks(model,position,groups,priorPages,wholeBook){
+function printedRechecks(model,position,groups,priorPages){
  function link(n,action,title=''){
    const page=priorPages+groups.findIndex(({start,count})=>n>start&&n<=start+count)+1;
    return '<p class="packet-recheck">'+(title?'<b>'+title+'.</b> ':'')+'<a href="#book-step-'+model.id+'-'+n+'">'+action+' step '+n+' on page '+page+'</a>.</p>';
@@ -58,7 +58,7 @@ function printedRechecks(model,position,groups,priorPages,wholeBook){
      comparison='<p class="turn-question"><a href="#book-step-swan-4">Compare step 4, p. '+page+'</a>. <b>Predict.</b> Imagine the beak up and tail right. Rotate it in your head ¼ turn clockwise. Which face is up? Where is the tail? <a href="#swan-turn-answer">Check p. '+(priorPages+groups.length)+'</a>.</p>';
    }
  }
- const previous=recheckTargets(model,position,wholeBook).map(fix=>link(fix.n,'Recheck',fix.title)).join('');
+ const previous=recheckTargets(model,position).map(fix=>link(fix.n,'Recheck',fix.title)).join('');
  const onward=readingOnwardStep(model,position);
  return comparison+previous+(onward?link(onward,'Continue to'):'');
 }
@@ -68,7 +68,7 @@ function printLessonSheet(m,group,index,total,packet,series,groups,priorPages=0)
  const prep=first?'<p class="prep">'+m.prep+'</p>':'';
  const steps=m.steps.slice(start,start+count).map((s,offset)=>{
    const i=start+offset;
-   const rechecks=printedRechecks(m,i+1,groups,priorPages,!packet);
+   const rechecks=printedRechecks(m,i+1,groups,priorPages);
    return printedStep(m,s,i,false,packet,rechecks);
  }).join('');
  const finishText=packet?'<p>'+m.goal+'</p><p><b>Try it.</b> '+m.proof+'</p>':'<b>Try it.</b> '+m.proof;
