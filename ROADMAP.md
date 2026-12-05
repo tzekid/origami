@@ -90,9 +90,15 @@ At step 11, “The neck is caught inside the body” now links from sheet 36 to 
 
 **Release check.** In both PDFs, follow the underlined repair label and confirm the numbered heading at the landing position. In the full booklet, step 10 starts below step 9 on the same sheet. Check the link rectangles against the printed words, retain the earlier PDF destinations, and compare the other sheets and packets at print scale. The full booklet has 46 sheets, counting the cover as sheet 1.
 
-## Next executable batch — page numbers for the printed booklet
+## Printed page numbers in the full booklet
 
-The booklet’s index and inline repairs cite sheet numbers. The viewer shows those numbers, but the printed lesson sheets have no running page number. On a loose printed sheet the learner can identify the fold by its numbered heading, but must count sheets to use an absolute page reference. Try a small page number in the full booklet’s existing margin. Verify continuous numbering against the PDF page order, check every existing destination, and retain the 46-sheet layout. The individual packets already print their own page numbers. A separate observed trial is still needed to learn whether a beginner can correct a trapped neck or buried beak using the instructions alone.
+Each sheet has its number at the right of the existing header. The cover is Page 1 and the guide is Page 2. Lesson headers use the same sheet count as the printed fold references. The individual packets keep their own “Page n of N” labels.
+
+**Loose-sheet check.** Separate booklet sheets 34–37 and mix them. On the sheet headed *Raise the neck*, follow the trapped-neck reference to the sheet marked Page 35. Find *10. Close the body* below step 9. On *Set the beak*, follow the buried-beak reference to Page 34 and find *8. Fold back the beak*. Repeat with grayscale A4 and with the A4 PDF fitted to US Letter. Verify all 46 folios and the existing PDF destinations independently of that exercise. [Full booklet](https://origami.plosca.ru/assets/booklet.pdf#page=36)
+
+## Next gate — observe a beginner folding real paper
+
+The remaining question is whether a beginner can choose the right layer and recover with the course alone. Give a first-time folder a square for the puppy and then one for the cup. Record the first step where they pause, whether the course helps them recover, and any prompt from the observer. For printed wayfinding, hand over the four mixed Swan sheets and record whether the reader finds the repair fold using the printed numbers. Use the results to choose the next change. The digital print proof establishes page and link placement; it cannot establish unaided folding or household print results.
 
 ## Practical parity exit test
 
@@ -104,6 +110,6 @@ The booklet’s index and inline repairs cite sheet numbers. The viewer shows th
 
 ## Awaiting human evidence
 
-The inside reverse fold is on hold for a paper trial or a different design supported by teaching evidence. Observe whether a learner can turn a joined point inward and locate it between the two outer faces. Queue the swan’s neck and beak, household printing, physical phone handling and VoiceOver listening for observation. The path, box geometry and existing-lesson recovery work can proceed independently.
+The inside reverse fold is on hold for a paper trial or a different design supported by teaching evidence. Observe whether a learner can turn a joined point inward and locate it between the two outer faces. Queue the swan’s neck and beak, household printing, physical phone handling and VoiceOver listening for observation. Use observed difficulty at a specific fold to set the next teaching priority.
 
 Run the batch acceptance journeys first. A failed learner task holds the release regardless of its score. Have two reviewers exercise the same candidate independently. Publish only after the journeys pass, all significant defects are resolved and the pooled score reaches 9.5/10. Record the human trials separately and leave any claims about unaided folding open until observed. Verify the public learner route against the reviewed build and retain the prior release for rollback.

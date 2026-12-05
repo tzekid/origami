@@ -35,7 +35,8 @@ const credits='<!-- Original course text, geometry and diagrams. Bricolage Grote
 const standalone=header+'<style>'+font+read('layout.css')+'</style></head><body>'+credits+sprites+'<a href="#content" class="skip">Skip to lesson content</a><div id="app"></div><noscript>'+staticBook+'</noscript><script>'+data+'\n'+geo+'\n'+ui+'</script></body></html>';
 fs.writeFileSync(path.join(course,'Your first folds.html'),standalone);
 const pages=[];
-const cover='<section class="cover"><div class="series">Origami · Beginner course</div><h1>Your first folds</h1><p>Make each model with one square of paper.</p><div class="cover-art">'+lessons.map(m=>diagram(m,m.steps.length-1,1,{hero:true})).join('')+'</div><h2>Set up your table</h2><p>Use a square about 15 cm across for most lessons. A thin 20 cm square makes the swan’s small beak easier to handle. Plain paper works. With two-sided paper start white side up. Keep the far edge of the drawing facing away from you.</p><p>'+printerPaperNote+'</p><h2>Read the drawings</h2><p>The starting dot is solid. Move it to the open dot. A ring on its own marks where to hold the paper still. Short dashes mark a fold toward you. Long dashes with two dots mark a fold behind. A broken travel arrow takes the flap behind the model. Stripes identify moving paper. Each fold has a result picture and a physical check.</p><h2>Choose a lesson</h2><p><a href="#print-guide">Quick fixes and moves</a> · p. 2</p>'+lessons.map((m,i)=>'<p><a href="#print-'+m.id+'">'+(i+1)+'. '+m.title+'</a> · '+m.skill+'</p>').join('')+'</section>';
+const seriesWithPage=(series,page)=>series+'<span>Page '+page+'</span>';
+const cover='<section class="cover"><div class="series">'+seriesWithPage('Origami · Beginner course',pages.length+1)+'</div><h1>Your first folds</h1><p>Make each model with one square of paper.</p><div class="cover-art">'+lessons.map(m=>diagram(m,m.steps.length-1,1,{hero:true})).join('')+'</div><h2>Set up your table</h2><p>Use a square about 15 cm across for most lessons. A thin 20 cm square makes the swan’s small beak easier to handle. Plain paper works. With two-sided paper start white side up. Keep the far edge of the drawing facing away from you.</p><p>'+printerPaperNote+'</p><h2>Read the drawings</h2><p>The starting dot is solid. Move it to the open dot. A ring on its own marks where to hold the paper still. Short dashes mark a fold toward you. Long dashes with two dots mark a fold behind. A broken travel arrow takes the flap behind the model. Stripes identify moving paper. Each fold has a result picture and a physical check.</p><h2>Choose a lesson</h2><p><a href="#print-guide">Quick fixes and moves</a> · p. 2</p>'+lessons.map((m,i)=>'<p><a href="#print-'+m.id+'">'+(i+1)+'. '+m.title+'</a> · '+m.skill+'</p>').join('')+'</section>';
 pages.push(cover);
 const printedPage=new Map();
 const indexPage=pages.length;
@@ -45,19 +46,20 @@ for(const [idx,m] of lessons.entries()){
  const series='Lesson '+(idx+1)+' of '+lessons.length+' · '+m.skill;
  const priorPages=pages.length;
  for(const [index,group] of groups.entries()){
-   for(let j=group.start;j<Math.min(group.start+group.count,m.steps.length);j++)printedPage.set(m.id+'.'+(j+1),pages.length+1);
-   pages.push(printLessonSheet(m,group,index,groups.length,false,series,groups,priorPages));
+   const pageNumber=priorPages+index+1;
+   for(let j=group.start;j<Math.min(group.start+group.count,m.steps.length);j++)printedPage.set(m.id+'.'+(j+1),pageNumber);
+   pages.push(printLessonSheet(m,group,index,groups.length,false,seriesWithPage(series,pageNumber),groups,priorPages));
  }
 }
 const printColumn=(key,title)=>'<section><h2>'+title+'</h2>'+foldReference[key].map(e=>{
  const m=lessons.find(model=>model.id===e.id);
  return '<div><h3>'+e.title+'</h3><p>'+e.clue+'</p><a href="#book-step-'+e.id+'-'+e.n+'">'+m.title+' · Step '+e.n+' · p. '+printedPage.get(e.id+'.'+e.n)+'</a></div>';
 }).join('')+'</section>';
-pages[indexPage]='<section id="print-guide" class="sheet print-reference"><div class="series">Paper guide</div><h1>Find a fold</h1><div class="print-columns">'+printColumn('fixes','Quick fixes')+printColumn('moves','Moves')+'</div></section>';
+pages[indexPage]='<section id="print-guide" class="sheet print-reference"><div class="series">'+seriesWithPage('Paper guide',indexPage+1)+'</div><h1>Find a fold</h1><div class="print-columns">'+printColumn('fixes','Quick fixes')+printColumn('moves','Moves')+'</div></section>';
 const printFile=process.env.ORIGAMI_PRINT_HTML||path.resolve(src,'../build/booklet.html');
 fs.mkdirSync(path.dirname(printFile),{recursive:true});
 const printDocument=(head,css,body)=>head+'<style>'+font+css+'</style></head><body>'+body+'</body></html>';
-fs.writeFileSync(printFile,printDocument(header,bookletStyle,pages.join('')));
+fs.writeFileSync(printFile,printDocument(header,bookletStyle+'.series{display:flex;justify-content:space-between}',pages.join('')));
 const packetDir=path.join(path.dirname(printFile),'lesson-packets');
 fs.mkdirSync(packetDir,{recursive:true});
 // Build the published course records and assets used by the Roc handlers.
